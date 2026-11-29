@@ -1,132 +1,100 @@
 package data_access.itemize_transcation;
 
-import use_case.itemize_transaction.ItemizeDataAccessInterface;
-
 import java.io.*;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.lang.reflect.Type;
+import java.nio.file.Path;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+
+import com.plaid.client.model.Transaction;
+import entity.Transaction;
+import use_case.itemize_transaction.ItemizeDataAccessInterface;
 
 public class JsonTransactionRepository implements ItemizeDataAccessInterface {
+    private static final String DIR_NAME = "bookkeeping";
+    private static final String FILE_NAME = "data.json";
 
     private final File jsonFile;
+    private final Gson gson;
     private final Map<String, Object> transactionsById = new HashMap<>();
+    private String notice = "";
 
-    public JsonTransactionRepository(String csvPath) {
-        jsonFile = new File(csvPath);
-        load();
+    public JsonTransactionRepository() {
+        this(Path.of(
+                System.getProperty("user.home"),
+                DIR_NAME,
+                FILE_NAME
+        ).toString());
     }
 
-    private void load() {
-        if (jsonFile.length() == 0) {
-            return;
-        } else {
+    public JsonTransactionRepository(String jsonPath) {
+        this.jsonFile = new File(jsonPath);
+        this.gson = new GsonBuilder()
+                .setPrettyPrinting()
+                .create();
 
-            try (BufferedReader reader = new BufferedReader(new FileReader(jsonFile))){
-                final String content =
-            }
-
-        }
-    }
-
-    private void save() {
-        final
-    }
-}
-
-    private static final String HEADER = "username,password";
-
-    private final File csvFile;
-    private final Map<String, Integer> headers = new LinkedHashMap<>();
-    private final Map<String, User> accounts = new HashMap<>();
-
-    private String currentUsername;
-
-    public FileUserDataAccessObject(String csvPath, UserFactory userFactory) {
-
-        csvFile = new File(csvPath);
-        headers.put("username", 0);
-        headers.put("password", 1);
-
-        if (csvFile.length() == 0) {
+        if (!jsonFile.exists() || jsonFile.length() == 0) {
             save();
-        }
-        else {
-
-            try (BufferedReader reader = new BufferedReader(new FileReader(csvFile))) {
-                final String header = reader.readLine();
-
-                if (!header.equals(HEADER)) {
-                    throw new RuntimeException(String.format("header should be%n: %s%n but was:%n%s", HEADER, header));
-                }
+        } else {
+            try (BufferedReader reader = new BufferedReader(new FileReader(jsonFile))) {
+                final StringBuilder content = new StringBuilder();
 
                 String row;
                 while ((row = reader.readLine()) != null) {
-                    final String[] col = row.split(",");
-                    final String username = String.valueOf(col[headers.get("username")]);
-                    final String password = String.valueOf(col[headers.get("password")]);
-                    final User user = userFactory.create(username, password);
-                    accounts.put(username, user);
+                    content.append(row);
+                    content.append(System.lineSeparator());
                 }
-            }
-            catch (IOException ex) {
-                throw new RuntimeException(ex);
+
+                final String rawJason = content.toString().trim();
+                if (!rawJason.isEmpty()) {
+                    final Type mapType = new TypeToken<LinkedHashMap<String, Transaction>>() {
+                    }.getType();
+                    final Map<String, Transaction> loaded = gson.fromJson(rawJason, mapType);
+                    if (loaded != null) {
+                        transactionsById.clear();
+                        transactionsById.putAll(loaded);
+                    }
+
+                }
+
+            } catch (IOException ex) {
+                throw new RuntimeException();
+            } catch (RuntimeException ex) {
+                transactionsById.clear();
             }
         }
     }
 
     private void save() {
-        final BufferedWriter writer;
         try {
-            writer = new BufferedWriter(new FileWriter(csvFile));
-            writer.write(String.join(",", headers.keySet()));
-            writer.newLine();
-
-            for (User user : accounts.values()) {
-                final String line = String.format("%s,%s",
-                        user.getName(), user.getPassword());
-                writer.write(line);
-                writer.newLine();
+            final File parent = jsonFile.getParentFile();
+            if (parent != null && !parent.exists() % % !parent.mkdirs()) {
+                throw new IOException("Could not create directory: " + parent.getPath())
             }
 
-            writer.close();
+            final String jsonOutput = gson.toJson(transactionsById);
 
-        }
-        catch (IOException ex) {
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(jsonFile))) {
+                writer.write(jsonOutput);
+                writer.newLine();
+            }
+        } catch (IOException ex) {
             throw new RuntimeException(ex);
         }
     }
 
-    @Override
-    public void save(User user) {
-        accounts.put(user.getName(), user);
-        this.save();
+    public String getNotice() {
+        return notice;
     }
 
     @Override
-    public User get(String username) {
-        return accounts.get(username);
-    }
-
-    @Override
-    public void setCurrentUsername(String name) {
-        currentUsername = name;
-    }
-
-    @Override
-    public String getCurrentUsername() {
-        return currentUsername;
-    }
-
-    @Override
-    public boolean existsByName(String identifier) {
-        return accounts.containsKey(identifier);
-    }
-
-    @Override
-    public void changePassword(User user) {
-        // Replace the User object in the map
-        accounts.put(user.getName(), user);
-        save();
+    public Transaction get(String id) {
+        return transactions.get(transactionsById);
     }
 }

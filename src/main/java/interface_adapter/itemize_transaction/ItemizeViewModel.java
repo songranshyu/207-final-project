@@ -1,9 +1,9 @@
 package interface_adapter.itemize_transaction;
 
+import view.Itemize_transaction.ItemizeView;
+
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The View Model for the Itemize View
@@ -24,7 +24,7 @@ public class ItemizeViewModel {
         pcs.firePropertyChange(STATE, null, this.state);
     }
 
-    public void addPropertyChangeListener(PropertyChangeSupport listener) {
+    public void addPropertyChangeListener(ItemizeView listener) {
         this.pcs.addPropertyChangeListener((PropertyChangeListener) listener);
     }
 
