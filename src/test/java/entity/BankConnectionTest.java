@@ -11,20 +11,18 @@ import org.junit.jupiter.api.Test;
 class BankConnectionTest {
 
     private static final String TOKEN = "access-sandbox-test-token";
-    private static final String BANK = "First Platypus Bank";
 
     @Test
-    void newConnectionStoresDetailsAndHasNoCursor() {
-        final BankConnection connection = new BankConnection(TOKEN, BANK);
+    void newConnectionStoresTheTokenAndHasNoCursor() {
+        final BankConnection connection = new BankConnection(TOKEN);
 
         assertEquals(TOKEN, connection.getAccessToken());
-        assertEquals(BANK, connection.getBankName());
         assertNull(connection.getCursor());
     }
 
     @Test
     void advanceCursorKeepsTheLatestCursor() {
-        final BankConnection connection = new BankConnection(TOKEN, BANK);
+        final BankConnection connection = new BankConnection(TOKEN);
 
         connection.advanceCursor("cursor-1");
         connection.advanceCursor("cursor-2");
@@ -34,7 +32,7 @@ class BankConnectionTest {
 
     @Test
     void emptyCursorIsRejectedAndTheOldCursorIsKept() {
-        final BankConnection connection = new BankConnection(TOKEN, BANK);
+        final BankConnection connection = new BankConnection(TOKEN);
         connection.advanceCursor("cursor-1");
 
         assertThrows(IllegalArgumentException.class, () -> connection.advanceCursor(null));
@@ -45,21 +43,20 @@ class BankConnectionTest {
     }
 
     @Test
-    void blankAccessTokenOrBankNameIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> new BankConnection(null, BANK));
-        assertThrows(IllegalArgumentException.class, () -> new BankConnection("   ", BANK));
-        assertThrows(IllegalArgumentException.class, () -> new BankConnection(TOKEN, ""));
+    void blankAccessTokenIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new BankConnection(null));
+        assertThrows(IllegalArgumentException.class, () -> new BankConnection(""));
+        assertThrows(IllegalArgumentException.class, () -> new BankConnection("   "));
     }
 
     @Test
-    void toStringShowsBankAndCursorButHidesTheAccessToken() {
-        final BankConnection connection = new BankConnection(TOKEN, BANK);
+    void toStringShowsTheCursorButHidesTheAccessToken() {
+        final BankConnection connection = new BankConnection(TOKEN);
         connection.advanceCursor("cursor-1");
 
         final String text = connection.toString();
 
         assertFalse(text.contains(TOKEN));
-        assertTrue(text.contains(BANK));
         assertTrue(text.contains("cursor-1"));
     }
 }

@@ -1,26 +1,23 @@
 package entity;
 
 /**
- * A connection to one bank account, and how far it has been synced.
+ * The connection to the user's bank, and how far it has been synced. The MVP connects one bank.
  *
  * <p>The cursor marks where the last complete sync ended. It starts as null (never synced) and only moves forward
  * after a complete sync, so a sync that fails halfway never makes us skip transactions.
  */
 public final class BankConnection {
     private final String accessToken;
-    private final String bankName;
     private String cursor;
 
     /**
      * Creates a connection that has never been synced.
      *
      * @param accessToken the bank's access token; treat it like a password
-     * @param bankName the bank's name, e.g. "First Platypus Bank"
-     * @throws IllegalArgumentException if either is null or blank
+     * @throws IllegalArgumentException if the access token is null or blank
      */
-    public BankConnection(String accessToken, String bankName) {
+    public BankConnection(String accessToken) {
         this.accessToken = requireText(accessToken, "Access token");
-        this.bankName = requireText(bankName, "Bank name");
         this.cursor = null;
     }
 
@@ -38,10 +35,6 @@ public final class BankConnection {
         return this.accessToken;
     }
 
-    public String getBankName() {
-        return this.bankName;
-    }
-
     /**
      * Returns where the last complete sync ended.
      *
@@ -54,7 +47,7 @@ public final class BankConnection {
     /** Leaves the access token out, so printing or logging this object never leaks it. */
     @Override
     public String toString() {
-        return "BankConnection[bank=%s, cursor=%s, accessToken=(hidden)]".formatted(bankName, cursor);
+        return "BankConnection[cursor=%s, accessToken=(hidden)]".formatted(cursor);
     }
 
     private static String requireText(String value, String fieldName) {

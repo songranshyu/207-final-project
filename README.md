@@ -186,7 +186,7 @@ All entities live in the `entity` package and are plain Java.
 | `Tag` | A normalized name | "Groceries" and "groceries " are the same tag | Member 2 |
 | `LineItem` | Name, quantity, price, at most one tag | All items together can't exceed the transaction total | Member 3 |
 | `Report` | Selected period, totals by tag or store, untagged amount, total spending | The counting rule in use case 4 | Member 4 |
-| `BankConnection` | Bank name, Plaid access token, sync position (cursor) | The sync position only moves forward after a complete sync | Member 1 |
+| `BankConnection` | Plaid access token, sync position (cursor) | The sync position only moves forward after a complete sync | Member 1 |
 
 ---
 
@@ -379,4 +379,5 @@ Each use case package in `use_case` holds: input data, output data, input bounda
 | Nov 16 | Build | Maven, Java 17+ |
 | Nov 19 | Project layout | One Maven module laid out like the course's `ca-login` example (`entity`, `use_case`, `interface_adapter`, `view`, `data_access`, `app`), replacing the `core` and `app` modules |
 | Nov 19 | Plaid keys | Read from environment variables `PLAID_CLIENT_ID` / `PLAID_SECRET`, or else from a local `plaid.properties` in the project folder (ignored by git; template: `plaid.properties.example`) |
+| Nov 29 | Bank connections | The MVP connects **one** bank (one Plaid connection with one access token and one sync position). Several banks is a possible extension |
 | TODO | JSON library | Gson or Jackson |
