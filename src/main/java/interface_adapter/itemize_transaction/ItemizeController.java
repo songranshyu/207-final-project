@@ -1,11 +1,9 @@
 package interface_adapter.itemize_transaction;
 
+import java.util.List;
+
 import use_case.itemize_transaction.ItemizeInputBoundary;
 import use_case.itemize_transaction.ItemizeInputData;
-import use_case.itemize_transaction.ItemizeInteractor;
-import use_case.itemize_transaction.ItemizeOutputData;
-
-import java.util.List;
 
 /**
  * The controller for the Itemize transaction
@@ -26,6 +24,6 @@ public class ItemizeController {
     public void execute(String id, List<String> names, List<Long> prices) {
         final ItemizeInputData itemizeInputData = new ItemizeInputData(id, names, prices);
 
-        ItemizeInteractor.execute(itemizeInputData);
+        interactor.execute(itemizeInputData);
     }
 }

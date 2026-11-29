@@ -8,6 +8,9 @@ public class ItemizeState {
     private String errorMessage;
 
     public ItemizeState() {
+    }
+
+    public ItemizeState(ItemizeState copy) {
         transactionId = copy.transactionId;
         itemizedTotal = copy.itemizedTotal;
         remaining = copy.remaining;

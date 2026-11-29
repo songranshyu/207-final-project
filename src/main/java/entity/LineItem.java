@@ -30,7 +30,7 @@ public class LineItem {
         if (price == null) {
             throw new IllegalArgumentException("Price cannot be empty");
         }
-        if (price.getAmount < 0) {
+        if (price.getCents() < 0) {
             //need to be change when money class is made
             throw new IllegalArgumentException("Price cannot be negative");
         }
