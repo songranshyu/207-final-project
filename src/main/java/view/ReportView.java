@@ -25,7 +25,7 @@ import javax.swing.JTextField;
 public final class ReportView extends JPanel {
     private final JLabel periodLabel = new JLabel("No report generated yet");
     private final JTextArea results = new JTextArea(10, 32);
-
+    private Grouping reportGrouping = Grouping.TAG;
 
     public ReportView(GenerateReportController controller,
                       GenerateReportViewModel viewModel) {
@@ -43,6 +43,7 @@ public final class ReportView extends JPanel {
 
         JButton generateButton = new JButton("Generate report");
         generateButton.addActionListener(event -> {
+
             LocalDate selectedDate;
             try {
                 selectedDate = LocalDate.parse(dateField.getText().trim());
@@ -59,6 +60,7 @@ public final class ReportView extends JPanel {
             };
 
             Grouping grouping = groupingBox.getItemAt(groupingBox.getSelectedIndex());
+            reportGrouping = grouping;
             controller.generateReport(period, grouping);
         });
 
@@ -102,6 +104,11 @@ public final class ReportView extends JPanel {
         text.append("\nTotal spent: ").append(formatCents(state.totalSpentCents()));
         if (state.untaggedCents() > 0) {
             text.append("\nUntagged: ").append(formatCents(state.untaggedCents()));
+        }
+
+        if (reportGrouping == Grouping.TAG) {
+            text.append("\n\nA purchase can count toward more than one tag, ")
+                    .append("so adding up the tag totals may give a higher amount than Total spent.");
         }
         results.setText(text.toString());
     }
