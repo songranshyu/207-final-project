@@ -1,57 +1,66 @@
 package view;
 
+import app.AppBuilder;
 import entity.Money;
 import entity.Tag;
 import entity.Transaction;
-import interface_adapter.generate_report.GenerateReportController;
-import interface_adapter.generate_report.GenerateReportPresenter;
-import interface_adapter.generate_report.GenerateReportViewModel;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import javax.swing.JFrame;
+import java.util.Map;
 import javax.swing.SwingUtilities;
-import use_case.generate_report.GenerateReportDataAccessInterface;
-import use_case.generate_report.GenerateReportInteractor;
-import use_case.generate_report.grouping.GroupByStore;
-import use_case.generate_report.grouping.GroupByTag;
+import use_case.tag_transaction.TagTransactionDataAccessInterface;
 
+/** Launches the bookkeeping app with sample transactions. */
 public final class ReportDemo {
+    private ReportDemo() {
+    }
+
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            LocalDate today = LocalDate.now();
-            Tag groceries = new Tag("Groceries");
+        SwingUtilities.invokeLater(() -> AppBuilder.build(createRepository()).setVisible(true));
+    }
 
-            Transaction groceryRun = new Transaction(
-                    "demo-1", today, "Grocery Store", new Money(8_500L, "CAD"));
-            groceryRun.addTag(groceries);
-            groceryRun.addTag(new Tag("Household"));
+    private static TagTransactionDataAccessInterface createRepository() {
+        DemoRepository repository = new DemoRepository();
+        LocalDate today = LocalDate.now();
+        Tag groceries = new Tag("Groceries");
 
-            Transaction marketRun = new Transaction(
-                    "demo-2", today, "Farmers Market", new Money(3_500L, "CAD"));
-            marketRun.addTag(groceries);
-            marketRun.addTag(new Tag("Local"));
+        Transaction groceryRun = new Transaction(
+                "demo-1", today, "Grocery Store", new Money(8_500L, "CAD"));
+        groceryRun.addTag(groceries);
+        groceryRun.addTag(new Tag("Household"));
 
-            Transaction transit = new Transaction(
-                    "demo-3", today, "Transit", new Money(1_250L, "CAD"));
+        Transaction marketRun = new Transaction(
+                "demo-2", today, "Farmers Market", new Money(3_500L, "CAD"));
+        marketRun.addTag(groceries);
+        marketRun.addTag(new Tag("Local"));
 
-            List<Transaction> sampleTransactions = List.of(groceryRun, marketRun, transit);
-            GenerateReportDataAccessInterface repository = period ->
-                    sampleTransactions.stream()
-                            .filter(transaction -> period.contains(transaction.getDate()))
-                            .toList();
+        Transaction transit = new Transaction(
+                "demo-3", today, "Transit", new Money(1_250L, "CAD"));
 
-            GenerateReportViewModel viewModel = new GenerateReportViewModel();
-            GenerateReportPresenter presenter = new GenerateReportPresenter(viewModel);
-            GenerateReportInteractor interactor = new GenerateReportInteractor(
-                    repository, presenter, new GroupByTag(), new GroupByStore());
-            GenerateReportController controller = new GenerateReportController(interactor);
+        repository.save(groceryRun);
+        repository.save(marketRun);
+        repository.save(transit);
+        return repository;
+    }
 
-            JFrame frame = new JFrame("Spending report");
-            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            frame.setContentPane(new ReportView(controller, viewModel));
-            frame.pack();
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-        });
+    private static final class DemoRepository implements TagTransactionDataAccessInterface {
+        private final Map<String, Transaction> transactions = new LinkedHashMap<>();
+
+        @Override
+        public Transaction get(String transactionId) {
+            return transactions.get(transactionId);
+        }
+
+        @Override
+        public void save(Transaction transaction) {
+            transactions.put(transaction.getId(), transaction);
+        }
+
+        @Override
+        public List<Transaction> findAll() {
+            return new ArrayList<>(transactions.values());
+        }
     }
 }

@@ -46,7 +46,8 @@ public final class MainWindow extends JFrame {
     private List<Transaction> displayed = List.of();
 
     public MainWindow(Supplier<List<Transaction>> transactionSource,
-                      Function<Transaction, JPanel> editorFactory) {
+                      Function<Transaction, JPanel> editorFactory,
+                      Supplier<JPanel> reportFactory) {
         super("Bookkeeping App");
         this.transactionSource = transactionSource;
         this.editorFactory = editorFactory;
@@ -65,10 +66,10 @@ public final class MainWindow extends JFrame {
         refresh.addActionListener(event -> refresh());
         JButton sync = new JButton("Sync (not connected)");
         JButton itemize = new JButton("Itemize (not connected)");
-        JButton report = new JButton("Report (not connected)");
+        JButton report = new JButton("Report");
         sync.setEnabled(false);
         itemize.setEnabled(false);
-        report.setEnabled(false);
+        report.addActionListener(event -> openReport(reportFactory));
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttons.add(edit);
@@ -81,6 +82,15 @@ public final class MainWindow extends JFrame {
         footer.add(buttons, BorderLayout.SOUTH);
         add(footer, BorderLayout.SOUTH);
         refresh();
+    }
+
+    private void openReport(Supplier<JPanel> reportFactory) {
+        JDialog dialog = new JDialog(this, "Spending Report", Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dialog.setContentPane(reportFactory.get());
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
     }
 
     private void openEditor() {

@@ -1,7 +1,7 @@
 
 package app;
 
-import javax.swing.SwingUtilities;
+import view.ReportDemo;
 
 /** Entry point of the bookkeeping desktop application. */
 public final class Main {
@@ -9,6 +9,6 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> AppBuilder.build().setVisible(true));
+        ReportDemo.main(args);
     }
 }
