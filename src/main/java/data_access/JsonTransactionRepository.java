@@ -15,8 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.List;
 import java.util.ArrayList;
-import java.time.LocalDate;
-import java.util.Collections;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -26,7 +24,6 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.reflect.TypeToken;
 
 import entity.Transaction;
-import entity.Report;
 import entity.BankConnection;
 import use_case.itemize_transaction.ItemizeDataAccessInterface;
 import use_case.generate_report.GenerateReportDataAccessInterface;
@@ -48,7 +45,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     private static final String CONNECTION_FILE_NAME = "bank_connection.json";
 
     private final File bankConnectionFile;
-    private BankConnection bankConnection;
+    private BankConnection bankConnefinadByPlaidTransactionIdction;
 
     public JsonTransactionRepository() {
         this(Path.of(
@@ -180,6 +177,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
             notice = "Bank connection file is corrupted or unreadable";
         }
     }
+
     private void writeBankConnectionToFile() {
         try {
             final File parent = bankConnectionFile.getParentFile();
@@ -192,6 +190,8 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
             } catch (IOException ex) {
                 throw new RuntimeException(ex);
             }
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
         }
     }
 
@@ -199,7 +199,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     public List<Transaction> findAll() {
         return new ArrayList<>(transactionsById.values());
     }
-
+       
     @Override
     public BankConnection getBankConnection() {
         return bankConnection;
@@ -213,7 +213,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     }
 
     @Override
-    public Transaction finadByPlaidTransactionId(String plaidTransactionId) {
+    public Transaction findByPlaidTransactionId(String plaidTransactionId) {
         for (Transaction transaction : transactionsById.values()) {
             if (transaction != null && Objects.equals(transaction.getPlaidTransactionId(), plaidTransactionId)) {
                 return transaction;
@@ -230,5 +230,8 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
             writeToFile();
         }
     }
-
 }
+
+
+
+ 
