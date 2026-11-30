@@ -16,6 +16,7 @@ import java.util.Objects;
 import java.util.List;
 import java.util.ArrayList;
 import java.time.LocalDate;
+import java.util.Collections;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -26,6 +27,7 @@ import com.google.gson.reflect.TypeToken;
 
 import entity.Transaction;
 import entity.Report;
+import entity.BankConnection;
 import use_case.itemize_transaction.ItemizeDataAccessInterface;
 import use_case.generate_report.GenerateReportDataAccessInterface;
 import use_case.generate_report.ReportPeriod;
@@ -43,6 +45,11 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     private String notice = "";
     private boolean corruptedFile = false;
 
+    private static final String CONNECTION_FILE_NAME = "bank_connection.json";
+
+    private final File bankConnectionFile;
+    private BankConnection bankConnection;
+
     public JsonTransactionRepository() {
         this(Path.of(
                 System.getProperty("user.home"),
@@ -53,6 +60,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
 
     public JsonTransactionRepository(String jsonPath) {
         this.jsonFile = new File(jsonPath);
+        this.bankConnectionFile = new File(jsonFile.getAbsoluteFile().getParentFile(), CONNECTION_FILE_NAME);
         this.gson = new GsonBuilder()
                 .setPrettyPrinting()
                 .registerTypeAdapter(LocalDate.class, (JsonSerializer<LocalDate>) 
@@ -97,6 +105,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
                 notice = "Transaction data file is corrupted or unreadable";
             }
         }
+        loadBankConnection();
     }
 
     private void writeToFile() {
@@ -157,6 +166,69 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
             return false;
         }
         return period.contains(date);
+    }
+
+    private void loadBankConnection(){
+        if (!bankConnectionFile.exists() || bankConnectionFile.length() == 0) {
+            return;
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(bankConnectionFile))) {
+            bankConnection = gson.fromJson(reader, BankConnection.class);
+
+        } catch (IOException | RuntimeException ex) {
+            bankConnection = null;
+            notice = "Bank connection file is corrupted or unreadable";
+        }
+    }
+    private void writeBankConnectionToFile() {
+        try {
+            final File parent = bankConnectionFile.getParentFile();
+            if (parent != null && !parent.exists() && !parent.mkdirs()) {
+                throw new IOException("Could not create directory");
+            }
+            try (BufferedWriter writer = new BufferedWriter((new FileWriter(bankConnectionFile)))){
+                writer.write(gson.toJson(bankConnection));
+                writer.newLine();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+    }
+
+    @Override
+    public List<Transaction> findAll() {
+        return new ArrayList<>(transactionsById.values());
+    }
+
+    @Override
+    public BankConnection getBankConnection() {
+        return bankConnection;
+    }
+
+    @Override
+    public void saveBankConnection(BankConnection bankConnection) {
+        Objects.requireNonNull(bankConnection, "Bank connection cannot be null");
+        this.bankConnection = bankConnection;
+        writeBankConnectionToFile();
+    }
+
+    @Override
+    public Transaction finadByPlaidTransactionId(String plaidTransactionId) {
+        for (Transaction transaction : transactionsById.values()) {
+            if (transaction != null && Objects.equals(transaction.getPlaidTransactionId(), plaidTransactionId)) {
+                return transaction;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void deleteByPlaidTransactionId(String plaidTrnasactionId) {
+        final boolean removed = transactionsById.values().removeIf(
+        transaction -> transaction != null && Objects.equals(transaction.getPlaidTransactionId(), plaidTrnasactionId));
+        if (removed) {
+            writeToFile();
+        }
     }
 
 }

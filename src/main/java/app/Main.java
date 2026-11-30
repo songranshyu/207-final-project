@@ -5,6 +5,14 @@ import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import data_access.JsonTransactionRepository;
+import entity.Transaction;
+import interface_adapter.itemize_transaction.ItemizeController;
+import interface_adapter.itemize_transaction.ItemizeViewModel;
+import interface_adapter.itemize_transaction.ItemizePresenter;
+import use_case.itemize_transaction.ItemizeInteractor;
+import view.Itemize_transaction.ItemizeView;
+
 /**
  * Starts the app.
  *
@@ -32,6 +40,11 @@ public final class Main {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
+
+            final JsonTransactionRepository repository = new JsonTransactionRepository();
+            if (repository.get() == null) {
+                repository.save((new Transaction()));
+            }
         });
     }
 }
