@@ -14,7 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.List;
-
+import java.util.ArrayList;
+import java.time.LocalDate;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -24,10 +25,12 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.reflect.TypeToken;
 
 import entity.Transaction;
+import entity.Report;
 import use_case.itemize_transaction.ItemizeDataAccessInterface;
 import use_case.generate_report.GenerateReportDataAccessInterface;
+import use_case.generate_report.ReportPeriod;
 import use_case.sync_transactions.SyncTransactionsDataAccessInterface;
-import use_case.tag_transaction.TagTransactionDataAccessInterface
+import use_case.tag_transaction.TagTransactionDataAccessInterface;
 
 public class JsonTransactionRepository implements ItemizeDataAccessInterface, GenerateReportDataAccessInterface,
 SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
@@ -149,10 +152,11 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     }
 
     private boolean isWithInPeriod(Transaction transaction, ReportPeriod period) {
-        final LocalData date = transaction.getDate();
+        final LocalDate date = transaction.getDate();
         if (date == null) {
             return false;
         }
-        return !date.isBefore(period.getStartDate()) && !date.isAfter(period.getEndDate());
+        return period.contains(date);
     }
+
 }
