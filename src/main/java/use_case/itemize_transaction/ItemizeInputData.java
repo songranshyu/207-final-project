@@ -20,10 +20,10 @@ public class ItemizeInputData {
         this.prices = prices;
     }
 
-    String getTransactionId() { return transactionId; }
+    public String getTransactionId() { return transactionId; }
 
-    List<String> getNames() { return names; }
+    public List<String> getNames() { return names; }
 
-    List<Long> getPrices() { return prices; }
+    public List<Long> getPrices() { return prices; }
 }
 
