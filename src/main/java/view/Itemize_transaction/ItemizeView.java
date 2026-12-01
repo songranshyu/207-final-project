@@ -15,21 +15,19 @@ import interface_adapter.itemize_transaction.ItemizeViewModel;
 
 public class ItemizeView extends JPanel implements PropertyChangeListener {
 
-    private final ItemizeViewModel viewModel;
     private ItemizeController controller;
-    private JTextField transactionIdField = new JTextField(15);
-    private JTextField itemNameField = new JTextField(12);
-    private JTextField itemPriceField = new JTextField(12);
+    private final JTextField transactionIdField = new JTextField(15);
+    private final JTextField itemNameField = new JTextField(12);
+    private final JTextField itemPriceField = new JTextField(12);
     private final JLabel errorLabel = new JLabel();
     private final JLabel noticeLabel = new JLabel();
 
-    private JLabel itemizedTotalLabel = new JLabel("$0.00");
-    private JLabel remainingLabel = new JLabel("0.00");
-    private JButton saveButton = new JButton("Save Items");
+    private final JLabel itemizedTotalLabel = new JLabel("$0.00");
+    private final JLabel remainingLabel = new JLabel("0.00");
 
     public ItemizeView(ItemizeViewModel viewModel) {
-        this.viewModel = viewModel;
-        this.viewModel.addPropertyChangeListener(this);
+        viewModel.addPropertyChangeListener(this);
+        final JButton saveButton = new JButton("Save Items");
 
         final JLabel title = new JLabel("transaction Screen");
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -37,6 +35,10 @@ public class ItemizeView extends JPanel implements PropertyChangeListener {
         setLayout(new FlowLayout());
         add(new JLabel("Transaction ID"));
         add(transactionIdField);
+        add(new JLabel("Item name"));
+        add(itemNameField);
+        add(new JLabel("Price"));
+        add(itemPriceField);
         add(saveButton);
         add(new JLabel("Itemized Total: "));
         add(itemizedTotalLabel);
@@ -99,6 +101,8 @@ public class ItemizeView extends JPanel implements PropertyChangeListener {
             errorLabel.setText("");
             itemizedTotalLabel.setText((state.getItemizedTotal()));
             remainingLabel.setText(state.getRemaining());
+            itemNameField.setText("");
+            itemPriceField.setText("");
         }
     }
 }

@@ -45,7 +45,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     private static final String CONNECTION_FILE_NAME = "bank_connection.json";
 
     private final File bankConnectionFile;
-    private BankConnection bankConnefinadByPlaidTransactionIdction;
+    private BankConnection bankConnection;
 
     public JsonTransactionRepository() {
         this(Path.of(
@@ -92,11 +92,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
 
                 }
 
-            } catch (IOException ex) {
-                transactionsById.clear();
-                corruptedFile = true;
-                notice = "Transaction data file is corrupted or unreadable";
-            } catch (RuntimeException ex) {
+            } catch (IOException | RuntimeException ex) {
                 transactionsById.clear();
                 corruptedFile = true;
                 notice = "Transaction data file is corrupted or unreadable";
@@ -223,9 +219,9 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     }
 
     @Override
-    public void deleteByPlaidTransactionId(String plaidTrnasactionId) {
+    public void deleteByPlaidTransactionId(String plaidTransactionId) {
         final boolean removed = transactionsById.values().removeIf(
-        transaction -> transaction != null && Objects.equals(transaction.getPlaidTransactionId(), plaidTrnasactionId));
+        transaction -> transaction != null && Objects.equals(transaction.getPlaidTransactionId(), plaidTransactionId));
         if (removed) {
             writeToFile();
         }

@@ -21,7 +21,7 @@ public class LineItem {
      * @throws IllegalArgumentException if the name is empty or quantity is not positive or price are empty or negative
      */
     public LineItem(String name, int quantity, Money price, Tag tag) {
-        if ("".equals(name)) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Item name cannot be empty");
         }
         if (quantity < 1) {
@@ -66,8 +66,10 @@ public class LineItem {
             return true;
         }
         if (obj instanceof LineItem object) {
-            return Objects.equals(this.name, object.name) && this.quantity == object.quantity
-                    && Objects.equals(this.price, object) && Objects.equals(this.tag, object.tag);
+            return Objects.equals(this.name, object.name)
+                    && this.quantity == object.quantity
+                    && Objects.equals(this.price, object.price)
+                    && Objects.equals(this.tag, object.tag);
         }
         return false;
     }

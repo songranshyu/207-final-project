@@ -4,8 +4,8 @@ public class ItemizeState {
     private String transactionId = "";
 
     private String itemizedTotal = "0.00";
-    private String remaining = "0,00";
-    private String errorMessage;
+    private String remaining = "0.00";
+    private String errorMessage = "";
 
     public ItemizeState() {
     }
@@ -14,6 +14,7 @@ public class ItemizeState {
         transactionId = copy.transactionId;
         itemizedTotal = copy.itemizedTotal;
         remaining = copy.remaining;
+        errorMessage = copy.errorMessage;
     }
 
     public String getTransactionId() {return transactionId; }

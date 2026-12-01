@@ -11,7 +11,7 @@ import use_case.itemize_transaction.ItemizeInputData;
 public class ItemizeController {
     private final ItemizeInputBoundary interactor;
 
-    public ItemizeController(ItemizeInputBoundary interactor, ItemizeInputBoundary interactor1) {
+    public ItemizeController(ItemizeInputBoundary interactor) {
         this.interactor = interactor;
     }
 

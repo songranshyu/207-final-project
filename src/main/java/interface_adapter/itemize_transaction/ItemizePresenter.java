@@ -21,7 +21,7 @@ public class ItemizePresenter implements ItemizeOutputBoundary {
         state.setTransactionId(out.getTransactionId());
         state.setItemizedTotal(String.valueOf(out.getItemizedTotal()));
         state.setRemaining(String.valueOf(out.getRemaining()));
-        this.viewModel.firePropertyChanged();
+        state.setErrorMessage("");
 
         this.viewModel.setState(state);
         this.viewModel.firePropertyChanged();
@@ -29,9 +29,10 @@ public class ItemizePresenter implements ItemizeOutputBoundary {
 
     @Override
     public void prepareFailView(String error) {
-        final ItemizeState state = viewModel.getState();
+        final ItemizeState state = this.viewModel.getState();
         state.setErrorMessage(error);
-        viewModel.firePropertyChanged();
+        this.viewModel.setState(state);
+        this.viewModel.firePropertyChanged();
     }
 
 }
