@@ -30,6 +30,10 @@ public final class MainWindow extends JFrame {
     private static final int DIALOG_WIDTH = 570;
     private static final int DIALOG_HEIGHT = 390;
     private static final int GAP = 8;
+    private static final int ITEMIZE_DIALOG_WIDTH = 760;
+    private static final int ITEMIZE_DIALOG_HEIGHT = 200;
+    private final JButton itemizeButton = new JButton("Itemize (not connected)");
+    private Function<Transaction, JPanel> itemizeEditorFactory;
 
 
     private final Supplier<List<Transaction>> transactionSource;
@@ -64,17 +68,19 @@ public final class MainWindow extends JFrame {
         JButton refresh = new JButton("Refresh");
         refresh.addActionListener(event -> refresh());
         JButton sync = new JButton("Sync (not connected)");
-        JButton itemize = new JButton("Itemize (not connected)");
+        //JButton itemize = new JButton("Itemize (not connected)");
+        itemizeButton.setEnabled(false);          // was itemize.setEnabled(false);
+        itemizeButton.addActionListener(event -> openItemize());   // new line
         JButton report = new JButton("Report (not connected)");
         sync.setEnabled(false);
-        itemize.setEnabled(false);
+        //itemize.setEnabled(false);
         report.setEnabled(false);
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttons.add(edit);
         buttons.add(refresh);
         buttons.add(sync);
-        buttons.add(itemize);
+        buttons.add(itemizeButton);               // was buttons.add(itemize);
         buttons.add(report);
         JPanel footer = new JPanel(new BorderLayout());
         footer.add(status, BorderLayout.NORTH);
@@ -101,6 +107,40 @@ public final class MainWindow extends JFrame {
         content.add(actions, BorderLayout.SOUTH);
         dialog.setContentPane(content);
         dialog.setSize(DIALOG_WIDTH, DIALOG_HEIGHT);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        refresh();
+    }
+
+    /**
+     * Connects the Itemize screen and enables its button.
+     *
+     * @param factory builds the Itemize panel for the selected transaction
+     */
+    public void setItemizeEditor(Function<Transaction, JPanel> factory) {
+        this.itemizeEditorFactory = factory;
+        itemizeButton.setText("Itemize");
+        itemizeButton.setEnabled(true);
+    }
+
+    private void openItemize() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a transaction first.");
+            return;
+        }
+
+        Transaction transaction = displayed.get(row);
+        JDialog dialog = new JDialog(this, "Itemize Transaction", Dialog.ModalityType.APPLICATION_MODAL);
+        JPanel content = new JPanel(new BorderLayout());
+        content.add(itemizeEditorFactory.apply(transaction), BorderLayout.CENTER);
+        JButton back = new JButton("Back to List");
+        back.addActionListener(event -> dialog.dispose());
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        actions.add(back);
+        content.add(actions, BorderLayout.SOUTH);
+        dialog.setContentPane(content);
+        dialog.setSize(ITEMIZE_DIALOG_WIDTH, ITEMIZE_DIALOG_HEIGHT);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
         refresh();

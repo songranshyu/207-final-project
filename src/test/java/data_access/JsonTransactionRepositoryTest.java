@@ -23,7 +23,6 @@ import interface_adapter.itemize_transaction.ItemizePresenter;
 import interface_adapter.itemize_transaction.ItemizeViewModel;
 import use_case.itemize_transaction.ItemizeInputData;
 import use_case.itemize_transaction.ItemizeInteractor;
-import view.Itemize_transaction.ItemizeView;
 
 
 public class JsonTransactionRepositoryTest {

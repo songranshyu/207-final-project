@@ -1,4 +1,4 @@
-package view.Itemize_transaction;
+package view;
 
 import javax.swing.*;
 import java.awt.*;
@@ -104,5 +104,9 @@ public class ItemizeView extends JPanel implements PropertyChangeListener {
             itemNameField.setText("");
             itemPriceField.setText("");
         }
+    }
+
+    public void setTransactionId(String id) {
+        transactionIdField.setText(id);
     }
 }
