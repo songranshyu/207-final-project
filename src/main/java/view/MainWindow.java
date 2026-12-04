@@ -72,8 +72,9 @@ public final class MainWindow extends JFrame {
         //JButton itemize = new JButton("Itemize (not connected)");
         itemizeButton.setEnabled(false);          // was itemize.setEnabled(false);
         itemizeButton.addActionListener(event -> openItemize());   // new line
-        JButton report = new JButton("Report (not connected)");
+        JButton report = new JButton("Report");
         sync.setEnabled(false);
+        report.addActionListener(event -> new FlowLayout(FlowLayout.LEFT));
         //itemize.setEnabled(false);
         report.setEnabled(false);
 
