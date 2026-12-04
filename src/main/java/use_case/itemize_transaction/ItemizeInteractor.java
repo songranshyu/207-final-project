@@ -65,8 +65,7 @@ public class ItemizeInteractor implements ItemizeInputBoundary{
         transaction.setLineItems(combinedItems);
         dataAccess.save(transaction);
 
-        final Money remaining = transaction.getTotal().subtract(itemizedTotal);
-        presenter.prepareSuccessView(new ItemizeOutputData(transaction.getId(), itemizedTotal, remaining));
+        presenter.prepareSuccessView(new ItemizeOutputData(transaction.getId(), itemizedTotal, transaction.getTotal().subtract(itemizedTotal)));
     }
 
     private String validateInput(ItemizeInputData itemizeInputData) {
