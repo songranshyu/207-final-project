@@ -2,6 +2,7 @@ package data_access;
 
 import com.plaid.client.ApiClient;
 import com.plaid.client.model.ItemPublicTokenExchangeRequest;
+import com.plaid.client.model.PersonalFinanceCategory;
 import com.plaid.client.model.PersonalFinanceCategoryVersion;
 import com.plaid.client.model.Products;
 import com.plaid.client.model.RemovedTransaction;
@@ -92,7 +93,7 @@ public class PlaidBankGateway implements BankGateway {
      *
      * @param plaidTransaction a transaction as Plaid sends it
      * @return the same transaction in our format: amount in cents, a store name that's never empty, and the
-     *     category code (or null if Plaid gave none)
+     *     category as a readable tag name such as "Food and drink" (or null if Plaid gave none)
      */
     private static BankTransaction toBankTransaction(Transaction plaidTransaction) {
         // Transfers and deposits often have no merchant name; fall back to the bank's own description.
@@ -101,9 +102,10 @@ public class PlaidBankGateway implements BankGateway {
             storeName = plaidTransaction.getName();
         }
 
-        String category = null;
-        if (plaidTransaction.getPersonalFinanceCategory() != null) {
-            category = plaidTransaction.getPersonalFinanceCategory().getPrimary();
+        final PersonalFinanceCategory plaidCategory = plaidTransaction.getPersonalFinanceCategory();
+        String categoryCode = null;
+        if (plaidCategory != null) {
+            categoryCode = plaidCategory.getPrimary();
         }
 
         return new BankTransaction(
@@ -112,7 +114,7 @@ public class PlaidBankGateway implements BankGateway {
                 storeName,
                 toCents(plaidTransaction.getAmount()),
                 plaidTransaction.getIsoCurrencyCode(),
-                category,
+                PlaidCategoryTagMap.toTagName(categoryCode),
                 Boolean.TRUE.equals(plaidTransaction.getPending())
         );
     }
