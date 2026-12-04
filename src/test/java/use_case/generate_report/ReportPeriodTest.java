@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ReportPeriodTest {
 
@@ -22,6 +23,8 @@ class ReportPeriodTest {
     void monthlyReportIncludesOnlyDatesInTheSelectedMonth() {
         LocalDate selectedDate = LocalDate.of(2024, 2, 15);
         ReportPeriod period = ReportPeriod.monthly(selectedDate);
+        assertEquals(LocalDate.of(2024, 2, 1), period.getStartDate());
+        assertEquals(LocalDate.of(2024, 2, 29), period.getEndDate());
 
         assertFalse(period.contains(LocalDate.of(2024, 1, 31)));
         assertTrue(period.contains(LocalDate.of(2024, 2, 1)));
