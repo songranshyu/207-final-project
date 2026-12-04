@@ -6,8 +6,8 @@ import java.util.List;
  * Output data after updating a transaction.
  *
  * @param transactionId the updated transaction ID
- * @param tagNames the saved tag names
- * @param description the saved description
+ * @param tagNames      the saved tag names
+ * @param description   the saved description
  */
 public record TagTransactionOutputData(
         String transactionId,

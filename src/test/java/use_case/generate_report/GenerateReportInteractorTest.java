@@ -3,8 +3,11 @@ package use_case.generate_report;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.junit.jupiter.api.Test;
+
 import java.util.Map;
+
 import use_case.generate_report.grouping.ReportGrouping;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,7 +25,8 @@ class GenerateReportInteractorTest {
             return List.of();
         };
 
-        GenerateReportOutputBoundary presenter = report -> { };
+        GenerateReportOutputBoundary presenter = report -> {
+        };
         ReportGrouping grouping = (period, transactions) ->
                 new GenerateReportOutputData(period, Map.of(), 0L, 0L);
         GenerateReportInteractor interactor =

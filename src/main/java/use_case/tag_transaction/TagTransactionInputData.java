@@ -19,8 +19,8 @@ public final class TagTransactionInputData {
      * Creates input data for updating a transaction.
      *
      * @param transactionId the transaction to update
-     * @param tagNames the desired tags after saving
-     * @param description the new description
+     * @param tagNames      the desired tags after saving
+     * @param description   the new description
      */
     public TagTransactionInputData(String transactionId,
                                    List<String> tagNames,

@@ -30,9 +30,9 @@ public final class SyncTransactionsInteractor implements SyncTransactionsInputBo
     /**
      * Creates the interactor with what it needs; the real ones come from AppBuilder, fakes from the tests.
      *
-     * @param gateway where to get transactions from the bank
+     * @param gateway    where to get transactions from the bank
      * @param dataAccess where transactions and the bank connection are saved
-     * @param presenter where to send the result
+     * @param presenter  where to send the result
      */
     public SyncTransactionsInteractor(BankGateway gateway,
                                       SyncTransactionsDataAccessInterface dataAccess,

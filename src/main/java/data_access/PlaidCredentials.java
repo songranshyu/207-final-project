@@ -17,13 +17,19 @@ import java.util.Properties;
  */
 public final class PlaidCredentials {
 
-    /** Name of the client id, both as an environment variable and as a key in the properties file. */
+    /**
+     * Name of the client id, both as an environment variable and as a key in the properties file.
+     */
     public static final String CLIENT_ID = "PLAID_CLIENT_ID";
 
-    /** Name of the secret, both as an environment variable and as a key in the properties file. */
+    /**
+     * Name of the secret, both as an environment variable and as a key in the properties file.
+     */
     public static final String SECRET = "PLAID_SECRET";
 
-    /** The local file holding the keys, relative to the folder the app is started from. */
+    /**
+     * The local file holding the keys, relative to the folder the app is started from.
+     */
     public static final Path DEFAULT_FILE = Path.of("plaid.properties");
 
     private final String clientId;
@@ -48,7 +54,7 @@ public final class PlaidCredentials {
      * Picks each key from {@code environment} if it is set there, otherwise from {@code file}.
      *
      * @param environment environment variables, by name
-     * @param file the contents of the properties file (empty if there is no file)
+     * @param file        the contents of the properties file (empty if there is no file)
      * @return the keys, with surrounding spaces removed
      * @throws IllegalStateException if a key is in neither place
      */
@@ -64,7 +70,9 @@ public final class PlaidCredentials {
         return secret;
     }
 
-    /** Leaves the secret out, so printing or logging this object never leaks it. */
+    /**
+     * Leaves the secret out, so printing or logging this object never leaks it.
+     */
     @Override
     public String toString() {
         return "PlaidCredentials[clientId=" + clientId + ", secret=(hidden)]";

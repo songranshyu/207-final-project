@@ -21,7 +21,7 @@ public final class SyncTransactionsState {
      * Creates a state with the given message.
      *
      * @param statusMessage the message to show, for example "Imported 3 transactions"
-     * @param error true if the sync failed, so the view can show the message as an error (for example in red)
+     * @param error         true if the sync failed, so the view can show the message as an error (for example in red)
      */
     public SyncTransactionsState(String statusMessage, boolean error) {
         this.statusMessage = statusMessage;

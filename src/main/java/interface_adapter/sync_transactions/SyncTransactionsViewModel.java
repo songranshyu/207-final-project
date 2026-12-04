@@ -11,7 +11,9 @@ import java.util.Objects;
  * {@link #STATE_PROPERTY}.
  */
 public final class SyncTransactionsViewModel {
-    /** The property name sent with every change; the view checks for it. */
+    /**
+     * The property name sent with every change; the view checks for it.
+     */
     public static final String STATE_PROPERTY = "state";
 
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);

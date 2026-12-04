@@ -29,8 +29,8 @@ public final class TagTransactionController {
      * Passes user input to the Tag Transaction use case.
      *
      * @param transactionId the transaction to edit
-     * @param tagNames the complete list of desired tags
-     * @param description the updated description
+     * @param tagNames      the complete list of desired tags
+     * @param description   the updated description
      */
     public void execute(String transactionId,
                         List<String> tagNames,

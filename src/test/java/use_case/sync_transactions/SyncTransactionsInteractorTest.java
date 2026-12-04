@@ -10,11 +10,13 @@ import entity.BankConnection;
 import entity.Money;
 import entity.Tag;
 import entity.Transaction;
+
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -266,7 +268,9 @@ class SyncTransactionsInteractorTest {
 
     // ---------- Fakes ----------
 
-    /** A bank that returns whatever the test sets up, or fails when told to. */
+    /**
+     * A bank that returns whatever the test sets up, or fails when told to.
+     */
     private static final class FakeBankGateway implements BankGateway {
         private BankSyncResult result = new BankSyncResult(List.of(), List.of(), List.of(), "cursor-1");
         private BankGatewayException connectError;
@@ -353,7 +357,9 @@ class SyncTransactionsInteractorTest {
         }
     }
 
-    /** Records what the interactor sends to the screen. */
+    /**
+     * Records what the interactor sends to the screen.
+     */
     private static final class FakePresenter implements SyncTransactionsOutputBoundary {
         private SyncTransactionsOutputData successData;
         private String failMessage;

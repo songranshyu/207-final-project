@@ -44,7 +44,9 @@ public final class BankConnection {
         return this.cursor;
     }
 
-    /** Leaves the access token out, so printing or logging this object never leaks it. */
+    /**
+     * Leaves the access token out, so printing or logging this object never leaks it.
+     */
     @Override
     public String toString() {
         return "BankConnection[cursor=%s, accessToken=(hidden)]".formatted(cursor);

@@ -1,6 +1,7 @@
 package interface_adapter.generate_report;
 
 import java.time.LocalDate;
+
 import use_case.generate_report.GenerateReportOutputBoundary;
 import use_case.generate_report.GenerateReportOutputData;
 import use_case.generate_report.ReportPeriod;

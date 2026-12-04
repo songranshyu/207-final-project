@@ -1,9 +1,12 @@
 package use_case.generate_report;
+
 import java.time.LocalDate;
 import java.time.DayOfWeek;
 import java.time.temporal.TemporalAdjusters;
 
-/** A reporting period that includes both its start and end dates. */
+/**
+ * A reporting period that includes both its start and end dates.
+ */
 public final class ReportPeriod {
     private final LocalDate startDate;
     private final LocalDate endDate;

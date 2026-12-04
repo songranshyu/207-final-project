@@ -20,7 +20,9 @@ class SyncTransactionsControllerTest {
         assertEquals(1, useCase.timesRun);
     }
 
-    /** Stands in for the interactor and counts how many times it was started. */
+    /**
+     * Stands in for the interactor and counts how many times it was started.
+     */
     private static final class FakeInputBoundary implements SyncTransactionsInputBoundary {
         private int timesRun;
 

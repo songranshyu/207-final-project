@@ -5,7 +5,9 @@ import java.util.Currency;
 import java.util.Locale;
 import java.util.Objects;
 
-/** An immutable monetary amount stored as integer cents, never as a double. */
+/**
+ * An immutable monetary amount stored as integer cents, never as a double.
+ */
 public final class Money {
     private final long cents;
     private final String currency;

@@ -4,14 +4,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Tracks total spending and spending under each purchase tag. */
+/**
+ * Tracks total spending and spending under each purchase tag.
+ */
 public final class Report {
     private long totalSpentCents;
     private long untaggedCents;
     private final Map<String, Long> totalsByTag = new HashMap<>();
+
     public long getUntaggedCents() {
         return untaggedCents;
     }
+
     public void addPurchase(long amountCents, Set<String> tags) {
         addPurchase(amountCents, tags, Map.of());
     }

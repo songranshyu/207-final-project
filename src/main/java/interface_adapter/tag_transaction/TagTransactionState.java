@@ -24,10 +24,10 @@ public final class TagTransactionState {
      * Creates a state with the specified values.
      *
      * @param transactionId transaction ID
-     * @param tagNames transaction tags
-     * @param description transaction description
-     * @param errorMessage error message, if any
-     * @param success whether the save was successful
+     * @param tagNames      transaction tags
+     * @param description   transaction description
+     * @param errorMessage  error message, if any
+     * @param success       whether the save was successful
      */
     public TagTransactionState(
             String transactionId,

@@ -11,8 +11,10 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
 import interface_adapter.generate_report.GenerateReportController;
+
 import java.time.LocalDate;
 import javax.swing.JButton;
+
 import use_case.generate_report.GenerateReportInputData.Grouping;
 import use_case.generate_report.ReportPeriod;
 

@@ -17,7 +17,7 @@ public interface BankGateway {
      * Gets every transaction added, changed or removed since {@code cursor}.
      *
      * @param accessToken the access token from {@link #connectToBank()}
-     * @param cursor where the last complete sync ended, or null to get the whole history
+     * @param cursor      where the last complete sync ended, or null to get the whole history
      * @return the changes, and the cursor to save once they have been applied
      * @throws BankGatewayException if the bank service can't be reached, refuses the request, or isn't ready
      */

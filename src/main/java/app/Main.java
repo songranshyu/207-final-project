@@ -3,7 +3,9 @@ package app;
 
 import javax.swing.SwingUtilities;
 
-/** Entry point of the bookkeeping desktop application. */
+/**
+ * Entry point of the bookkeeping desktop application.
+ */
 public final class Main {
     private Main() {
     }

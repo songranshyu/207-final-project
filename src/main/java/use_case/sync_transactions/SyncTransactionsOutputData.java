@@ -5,8 +5,8 @@ package use_case.sync_transactions;
  * three counts are 0). Holds only numbers, never entities.
  *
  * @param importedCount new transactions saved
- * @param updatedCount saved transactions whose amount, date or store the bank changed
- * @param removedCount saved transactions deleted because the bank removed them
+ * @param updatedCount  saved transactions whose amount, date or store the bank changed
+ * @param removedCount  saved transactions deleted because the bank removed them
  */
 public record SyncTransactionsOutputData(int importedCount, int updatedCount, int removedCount) {
 }

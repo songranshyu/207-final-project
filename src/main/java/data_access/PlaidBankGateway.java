@@ -92,7 +92,7 @@ public class PlaidBankGateway implements BankGateway {
      *
      * @param plaidTransaction a transaction as Plaid sends it
      * @return the same transaction in our format: amount in cents, a store name that's never empty, and the
-     *     category code (or null if Plaid gave none)
+     * category code (or null if Plaid gave none)
      */
     private static BankTransaction toBankTransaction(Transaction plaidTransaction) {
         // Transfers and deposits often have no merchant name; fall back to the bank's own description.

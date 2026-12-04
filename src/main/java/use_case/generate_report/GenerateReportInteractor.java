@@ -1,7 +1,9 @@
 package use_case.generate_report;
 
 import entity.Transaction;
+
 import java.util.List;
+
 import use_case.generate_report.grouping.ReportGrouping;
 
 public final class GenerateReportInteractor implements GenerateReportInputBoundary {
