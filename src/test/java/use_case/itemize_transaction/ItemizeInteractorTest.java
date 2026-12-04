@@ -115,7 +115,7 @@ public class ItemizeInteractorTest {
     @Test
     void nullInput() {
         interactor.execute(null);
-        assertFailed("Transaction input is empty");
+        assertFailed("Transaction input can not be empty");
     }
 
     @Test

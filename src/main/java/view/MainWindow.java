@@ -32,7 +32,7 @@ public final class MainWindow extends JFrame {
     private static final int GAP = 8;
     private static final int ITEMIZE_DIALOG_WIDTH = 760;
     private static final int ITEMIZE_DIALOG_HEIGHT = 200;
-    private final JButton itemizeButton = new JButton("Itemize (not connected)");
+    private final JButton itemize = new JButton("Itemize (not connected)");
     private Function<Transaction, JPanel> itemizeEditorFactory;
 
 
@@ -69,13 +69,12 @@ public final class MainWindow extends JFrame {
         JButton refresh = new JButton("Refresh");
         refresh.addActionListener(event -> refresh());
         JButton sync = new JButton("Sync (not connected)");
-        //JButton itemize = new JButton("Itemize (not connected)");
-        itemizeButton.setEnabled(false);          // was itemize.setEnabled(false);
-        itemizeButton.addActionListener(event -> openItemize());   // new line
+        itemize.setEnabled(false);        
+        itemize.addActionListener(event -> openItemize());  
+
         JButton report = new JButton("Report");
         sync.setEnabled(false);
-        report.addActionListener(event -> new FlowLayout(FlowLayout.LEFT));
-        //itemize.setEnabled(false);
+        report.addActionListener(event -> openReport(reportFactory));
         report.setEnabled(false);
 
 
@@ -83,7 +82,7 @@ public final class MainWindow extends JFrame {
         buttons.add(edit);
         buttons.add(refresh);
         buttons.add(sync);
-        buttons.add(itemizeButton);               // was buttons.add(itemize);
+        buttons.add(itemize);               
         buttons.add(report);
         JPanel footer = new JPanel(new BorderLayout());
         footer.add(status, BorderLayout.NORTH);
@@ -131,8 +130,8 @@ public final class MainWindow extends JFrame {
      */
     public void setItemizeEditor(Function<Transaction, JPanel> factory) {
         this.itemizeEditorFactory = factory;
-        itemizeButton.setText("Itemize");
-        itemizeButton.setEnabled(true);
+        itemize.setText("Itemize");
+        itemize.setEnabled(true);
     }
 
     private void openItemize() {

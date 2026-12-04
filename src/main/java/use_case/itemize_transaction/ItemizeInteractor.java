@@ -37,7 +37,7 @@ public class ItemizeInteractor implements ItemizeInputBoundary{
 
         final Transaction transaction = dataAccess.get(id.trim()); //change when transaction class is here
         if (transaction == null) {
-            presenter.prepareFailView("Transaction with ID " + id + "doesn't not exist");
+            presenter.prepareFailView("Transaction with ID " + id + " doesn't not exist");
             return;
         } 
 
