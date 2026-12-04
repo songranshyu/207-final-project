@@ -1,0 +1,29 @@
+{
+  "demo-1": {
+    "id": "demo-1",
+    "source": "MANUAL",
+    "date": "2026-11-20",
+    "storeName": "Demo Store",
+    "total": {
+      "cents": 2500,
+      "currency": "CAD"
+    },
+    "description": "",
+    "tags": [],
+    "lineItems": []
+  },
+  "tx-bank-001": {
+    "id": "tx-bank-001",
+    "source": "BANK",
+    "plaidTransactionId": "plaid_8f3a1c",
+    "date": "2026-11-25",
+    "storeName": "Loblaws",
+    "total": {
+      "cents": 8734,
+      "currency": "CAD"
+    },
+    "description": "Weekly groceries",
+    "tags": [],
+    "lineItems": []
+  }
+}
