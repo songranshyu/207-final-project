@@ -4,6 +4,7 @@ import entity.Tag;
 import entity.Transaction;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.FlowLayout;
 import java.util.ArrayList;
@@ -45,6 +46,8 @@ public final class MainWindow extends JFrame {
     private final JTable table = new JTable(tableModel);
     private final JLabel status = new JLabel(" ");
     private final JPanel syncArea = new JPanel(new BorderLayout());
+    private final JPanel actionButtons;
+    private final List<Component> disabledDuringSync = new ArrayList<>();
     private List<Transaction> displayed = List.of();
 
     public MainWindow(Supplier<List<Transaction>> transactionSource,
@@ -79,6 +82,7 @@ public final class MainWindow extends JFrame {
         buttons.add(refresh);
         buttons.add(itemize);
         buttons.add(report);
+        actionButtons = buttons;
         JPanel footer = new JPanel(new BorderLayout());
         footer.add(status, BorderLayout.NORTH);
         footer.add(buttons, BorderLayout.SOUTH);
@@ -96,6 +100,29 @@ public final class MainWindow extends JFrame {
         syncArea.add(syncControls, BorderLayout.CENTER);
         syncArea.revalidate();
         syncArea.repaint();
+    }
+
+    /**
+     * Turns the buttons that read or change transactions (the bottom row) off while Sync is saving, and back on
+     * afterwards. Sync writes to the data from a background thread, so nothing else may read or edit it then.
+     * Buttons that were already off, such as one that isn't connected yet, stay off.
+     *
+     * @param enabled false when a sync starts, true once it has finished
+     */
+    public void setTransactionActionsEnabled(boolean enabled) {
+        if (enabled) {
+            for (Component button : disabledDuringSync) {
+                button.setEnabled(true);
+            }
+            disabledDuringSync.clear();
+            return;
+        }
+        for (Component button : actionButtons.getComponents()) {
+            if (button.isEnabled()) {
+                button.setEnabled(false);
+                disabledDuringSync.add(button);
+            }
+        }
     }
 
     private void openReport(Supplier<JPanel> reportFactory) {

@@ -77,14 +77,33 @@ public final class AppBuilder {
             return;
         }
 
+        connectSync(window, dataAccess,
+                new PlaidBankGateway(credentials.getClientId(), credentials.getSecret()));
+    }
+
+    /**
+     * Adds the Sync button, getting transactions from the given bank (Plaid in the app, a fake when testing).
+     *
+     * <p>While a sync runs, the window's other transaction buttons are off: the sync saves from a background
+     * thread, and reading or editing the same data at that moment could crash or show half the changes.
+     *
+     * @param window the main window
+     * @param dataAccess where imported transactions and the bank connection are saved
+     * @param gateway where transactions come from
+     */
+    public static void connectSync(MainWindow window, SyncTransactionsDataAccessInterface dataAccess,
+                                   BankGateway gateway) {
         SyncTransactionsViewModel viewModel = new SyncTransactionsViewModel();
         SyncTransactionsPresenter presenter = new SyncTransactionsPresenter(viewModel);
-        BankGateway gateway = new PlaidBankGateway(credentials.getClientId(), credentials.getSecret());
         SyncTransactionsInteractor interactor = new SyncTransactionsInteractor(gateway, dataAccess, presenter);
         SyncTransactionsController controller = new SyncTransactionsController(interactor);
 
         SyncTransactionsView syncView = new SyncTransactionsView(controller, viewModel);
-        syncView.setOnSyncFinished(window::refresh);
+        syncView.setOnSyncStarted(() -> window.setTransactionActionsEnabled(false));
+        syncView.setOnSyncFinished(() -> {
+            window.refresh();
+            window.setTransactionActionsEnabled(true);
+        });
         window.setSyncControls(syncView);
     }
 

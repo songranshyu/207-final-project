@@ -20,8 +20,12 @@ import javax.swing.SwingWorker;
  * The Sync button and the message from the last sync (use case: Import bank transactions).
  *
  * <p>Pressing Sync runs the sync on a background thread, because it waits for the bank (the first sync can take
- * up to about 30 seconds). Meanwhile the window stays usable and the button is disabled, so a second sync can't
- * start. The result arrives through the view model (Observer pattern) and is shown next to the button.
+ * up to about 30 seconds). Meanwhile the window keeps responding and the button is disabled, so a second sync
+ * can't start. The result arrives through the view model (Observer pattern) and is shown next to the button.
+ *
+ * <p>The sync saves transactions from that background thread, so the main window turns off its other
+ * transaction buttons while it runs (see {@link #setOnSyncStarted}); otherwise a list being read or edited at the
+ * same moment could crash or show half the changes.
  */
 public final class SyncTransactionsView extends JPanel implements PropertyChangeListener {
     private static final int GAP = 8;
@@ -32,6 +36,7 @@ public final class SyncTransactionsView extends JPanel implements PropertyChange
     private final JButton syncButton = new JButton("Sync");
     private final JLabel statusLabel = new JLabel(" ");
     private final Color normalColor = statusLabel.getForeground();
+    private Runnable onSyncStarted = () -> { };
     private Runnable onSyncFinished = () -> { };
 
     /**
@@ -51,7 +56,18 @@ public final class SyncTransactionsView extends JPanel implements PropertyChange
     }
 
     /**
-     * Sets what to do after every sync, whether it worked or not; the main window uses this to reload its list.
+     * Sets what to do just before every sync starts; the main window uses this to turn off the buttons that read
+     * or change transactions until the sync has finished.
+     *
+     * @param action runs on Swing's thread before the background sync starts
+     */
+    public void setOnSyncStarted(Runnable action) {
+        this.onSyncStarted = Objects.requireNonNull(action);
+    }
+
+    /**
+     * Sets what to do after every sync, whether it worked or not; the main window uses this to reload its list
+     * and turn its buttons back on.
      *
      * @param action runs on Swing's thread once a sync has finished
      */
@@ -76,6 +92,7 @@ public final class SyncTransactionsView extends JPanel implements PropertyChange
 
     private void startSync() {
         syncButton.setEnabled(false);
+        onSyncStarted.run();
         showMessage("Syncing with your bank...", false);
         new SyncWorker().execute();
     }
@@ -104,7 +121,7 @@ public final class SyncTransactionsView extends JPanel implements PropertyChange
     }
 
     /**
-     * Runs one sync off Swing's thread, then re-enables the button.
+     * Runs one sync off Swing's thread, then re-enables the button and runs the "finished" action.
      */
     private final class SyncWorker extends SwingWorker<Void, Void> {
 
