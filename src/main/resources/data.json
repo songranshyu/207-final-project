@@ -4,10 +4,7 @@
     "source": "MANUAL",
     "date": "2026-11-20",
     "storeName": "Demo Store",
-    "total": {
-      "cents": 2500,
-      "currency": "CAD"
-    },
+    "total": { "cents": 2500, "currency": "CAD" },
     "description": "",
     "tags": [],
     "lineItems": []
@@ -18,11 +15,29 @@
     "plaidTransactionId": "plaid_8f3a1c",
     "date": "2026-11-25",
     "storeName": "Loblaws",
-    "total": {
-      "cents": 8734,
-      "currency": "CAD"
-    },
+    "total": { "cents": 8734, "currency": "CAD" },
     "description": "Weekly groceries",
+    "tags": [],
+    "lineItems": []
+  },
+  "tx-bank-002": {
+    "id": "tx-bank-002",
+    "source": "BANK",
+    "plaidTransactionId": "plaid_2b9d77",
+    "date": "2026-11-22",
+    "storeName": "TTC",
+    "total": { "cents": 340, "currency": "CAD" },
+    "description": "",
+    "tags": [],
+    "lineItems": []
+  },
+  "tx-manual-001": {
+    "id": "tx-manual-001",
+    "source": "MANUAL",
+    "date": "2026-11-18",
+    "storeName": "Campus Bookstore",
+    "total": { "cents": 6499, "currency": "CAD" },
+    "description": "Course textbook",
     "tags": [],
     "lineItems": []
   }

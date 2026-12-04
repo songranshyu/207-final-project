@@ -55,7 +55,7 @@ public class JsonTransactionRepositoryTest {
     void returnTransaction() {
         final Transaction transaction = load().get("demo-1");
         assertNotNull(transaction);
-        assertEquals("Domo Store", transaction.getStoreName());
+        assertEquals("Demo Store", transaction.getStoreName());
         assertEquals(2500, transaction.getTotal().getCents());
         assertEquals("CAD", transaction.getTotal().getCurrency());
         assertEquals(Transaction.Source.MANUAL, transaction.getSource());

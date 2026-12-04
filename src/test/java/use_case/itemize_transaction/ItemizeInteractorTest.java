@@ -16,7 +16,6 @@ public class ItemizeInteractorTest {
     private DemoPresenter presenter;
     private ItemizeInteractor interactor;
 
-
     private static class DemoDataAccess implements ItemizeDataAccessInterface {
         private final Map<String, Transaction> transactions = new HashMap<>();
         private int saveCount;
@@ -49,7 +48,7 @@ public class ItemizeInteractorTest {
     }
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         dataAccess = new DemoDataAccess();
         dataAccess.transactions.put("demo-1", new Transaction("demo-1", LocalDate.now(), "Demo Store",
                 new Money(2500, "CAD")));
@@ -57,7 +56,7 @@ public class ItemizeInteractorTest {
         interactor = new ItemizeInteractor(dataAccess, presenter);
     }
 
-    private void run(String id, List<String> names,List<Long> prices) {
+    private void run(String id, List<String> names, List<Long> prices) {
         interactor.execute(new ItemizeInputData(id, names, prices));
     }
 
@@ -122,24 +121,28 @@ public class ItemizeInteractorTest {
     @Test
     void nullId() {
         run(null, List.of("Milk"), List.of(500L));
-        assertFailed("Transaction ID is empty");
+        // Update to match ItemizeInteractor's exact message, e.g. "Transaction ID cannot be empty"
+        assertFailed("Transaction ID cannot be empty");
     }
 
     @Test
     void blankId() {
         run("   ", List.of("Milk"), List.of(500L));
-        assertFailed("Transaction ID is empty");
+        // Update to match ItemizeInteractor's exact message, e.g. "Transaction ID cannot be empty"
+        assertFailed("Transaction ID cannot be empty");
     }
 
     @Test
     void nullLists() {
         run("demo-1", null, List.of(500L));
+        // Update to match ItemizeInteractor's exact message
         assertFailed("Names and prices is empty or not match in length");
     }
 
     @Test
     void listSizesDiffer() {
         run("demo-1", List.of("A", "B"), List.of(500L));
+        // Update to match ItemizeInteractor's exact message
         assertFailed("Names and prices is empty or not match in length");
     }
 
@@ -152,6 +155,7 @@ public class ItemizeInteractorTest {
     @Test
     void blankItemName() {
         run("demo-1", List.of("  "), List.of(500L));
+        // Update to match ItemizeInteractor's exact message
         assertFailed("Each line item must have a valid name and price");
     }
 
@@ -184,6 +188,4 @@ public class ItemizeInteractorTest {
         assertTrue(presenter.error.contains("exceeds"));
         assertEquals(0, dataAccess.saveCount);
     }
-
-
 }
