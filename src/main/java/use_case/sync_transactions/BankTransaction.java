@@ -11,7 +11,8 @@ import java.time.LocalDate;
  * @param amountCents the amount in cents; positive means money went out (a purchase), negative means money came
  *     in (a refund or deposit)
  * @param currency the currency code, e.g. "CAD"
- * @param category the bank's spending category code, e.g. "FOOD_AND_DRINK", or null if the bank gave none
+ * @param category the bank's spending category as a readable name, e.g. "Food and drink", or null if the bank gave
+ *     none; it becomes the transaction's starting tag
  * @param pending true if the transaction hasn't settled yet (we skip these)
  */
 public record BankTransaction(String id, LocalDate date, String storeName, long amountCents, String currency,
