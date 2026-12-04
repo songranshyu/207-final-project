@@ -101,8 +101,12 @@ public final class AppBuilder {
         SyncTransactionsView syncView = new SyncTransactionsView(controller, viewModel);
         syncView.setOnSyncStarted(() -> window.setTransactionActionsEnabled(false));
         syncView.setOnSyncFinished(() -> {
-            window.refresh();
-            window.setTransactionActionsEnabled(true);
+            try {
+                window.refresh();
+            } finally {
+                // Even if reloading the list fails, the buttons must come back.
+                window.setTransactionActionsEnabled(true);
+            }
         });
         window.setSyncControls(syncView);
     }
