@@ -13,6 +13,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -43,6 +44,7 @@ public final class MainWindow extends JFrame {
     };
     private final JTable table = new JTable(tableModel);
     private final JLabel status = new JLabel(" ");
+    private final JPanel syncArea = new JPanel(new BorderLayout());
     private List<Transaction> displayed = List.of();
 
     public MainWindow(Supplier<List<Transaction>> transactionSource,
@@ -56,7 +58,10 @@ public final class MainWindow extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(GAP, GAP));
 
-        add(new JLabel("Transactions (newest first)"), BorderLayout.NORTH);
+        JPanel header = new JPanel(new BorderLayout(GAP, GAP));
+        header.add(new JLabel("Transactions (newest first)"), BorderLayout.WEST);
+        header.add(syncArea, BorderLayout.EAST);
+        add(header, BorderLayout.NORTH);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
@@ -64,17 +69,14 @@ public final class MainWindow extends JFrame {
         edit.addActionListener(event -> openEditor());
         JButton refresh = new JButton("Refresh");
         refresh.addActionListener(event -> refresh());
-        JButton sync = new JButton("Sync (not connected)");
         JButton itemize = new JButton("Itemize (not connected)");
         JButton report = new JButton("Report");
-        sync.setEnabled(false);
         itemize.setEnabled(false);
         report.addActionListener(event -> openReport(reportFactory));
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttons.add(edit);
         buttons.add(refresh);
-        buttons.add(sync);
         buttons.add(itemize);
         buttons.add(report);
         JPanel footer = new JPanel(new BorderLayout());
@@ -82,6 +84,18 @@ public final class MainWindow extends JFrame {
         footer.add(buttons, BorderLayout.SOUTH);
         add(footer, BorderLayout.SOUTH);
         refresh();
+    }
+
+    /**
+     * Puts the Sync controls (button and status message) at the top right of the window.
+     *
+     * @param syncControls the Sync controls built by AppBuilder
+     */
+    public void setSyncControls(JComponent syncControls) {
+        syncArea.removeAll();
+        syncArea.add(syncControls, BorderLayout.CENTER);
+        syncArea.revalidate();
+        syncArea.repaint();
     }
 
     private void openReport(Supplier<JPanel> reportFactory) {
