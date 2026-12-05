@@ -7,6 +7,10 @@ import use_case.itemize_transaction.ItemizeDataAccessInterface;
 import use_case.itemize_transaction.ItemizeInteractor;
 import view.ItemizeView;
 import view.MainWindow;
+import entity.LineItem;
+import entity.Money;
+import entity.Transaction;
+import interface_adapter.itemize_transaction.ItemizeState;
 
 /** Wires the Itemize use case. */
 public final class ItemizeFeature {
@@ -28,6 +32,23 @@ public final class ItemizeFeature {
         final ItemizeView view = new ItemizeView(viewModel);
         view.setController(controller);
         view.setTransactionId(transactionId);
+
+        final Transaction transaction = dataAccess.get(transactionId);
+        if (transaction != null) {
+            final String currency = transaction.getTotal().getCurrency();
+            Money itemized = new Money(0, currency);
+            for (LineItem item : transaction.getLineItems()) {
+                itemized = itemized.add(
+                        new Money(item.getPrice().getCents() * item.getQuantity(), currency));
+            }
+
+            final ItemizeState state = viewModel.getState();
+            state.setTransactionId(transactionId);
+            state.setItemizedTotal(itemized.toString());
+            state.setRemaining(transaction.getTotal().subtract(itemized).toString());
+            viewModel.firePropertyChanged();
+        }
+
         return view;
     }
 
