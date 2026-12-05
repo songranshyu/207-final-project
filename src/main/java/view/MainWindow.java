@@ -32,6 +32,10 @@ public final class MainWindow extends JFrame {
     private static final int DIALOG_WIDTH = 570;
     private static final int DIALOG_HEIGHT = 390;
     private static final int GAP = 8;
+    private static final int ITEMIZE_DIALOG_WIDTH = 760;
+    private static final int ITEMIZE_DIALOG_HEIGHT = 200;
+    private final JButton itemize = new JButton("Itemize (not connected)");
+    private Function<Transaction, JPanel> itemizeEditorFactory;
 
 
     private final Supplier<List<Transaction>> transactionSource;
@@ -72,10 +76,14 @@ public final class MainWindow extends JFrame {
         edit.addActionListener(event -> openEditor());
         JButton refresh = new JButton("Refresh");
         refresh.addActionListener(event -> refresh());
-        JButton itemize = new JButton("Itemize (not connected)");
+
         JButton report = new JButton("Report");
         itemize.setEnabled(false);
+        itemize.addActionListener(event -> openItemize());  
+
         report.addActionListener(event -> openReport(reportFactory));
+        report.setEnabled(false);
+
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttons.add(edit);
@@ -152,6 +160,40 @@ public final class MainWindow extends JFrame {
         content.add(actions, BorderLayout.SOUTH);
         dialog.setContentPane(content);
         dialog.setSize(DIALOG_WIDTH, DIALOG_HEIGHT);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        refresh();
+    }
+
+    /**
+     * Connects the Itemize screen and enables its button.
+     *
+     * @param factory builds the Itemize panel for the selected transaction
+     */
+    public void setItemizeEditor(Function<Transaction, JPanel> factory) {
+        this.itemizeEditorFactory = factory;
+        itemize.setText("Itemize");
+        itemize.setEnabled(true);
+    }
+
+    private void openItemize() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a transaction first.");
+            return;
+        }
+
+        Transaction transaction = displayed.get(row);
+        JDialog dialog = new JDialog(this, "Itemize Transaction", Dialog.ModalityType.APPLICATION_MODAL);
+        JPanel content = new JPanel(new BorderLayout());
+        content.add(itemizeEditorFactory.apply(transaction), BorderLayout.CENTER);
+        JButton back = new JButton("Back to List");
+        back.addActionListener(event -> dialog.dispose());
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        actions.add(back);
+        content.add(actions, BorderLayout.SOUTH);
+        dialog.setContentPane(content);
+        dialog.setSize(ITEMIZE_DIALOG_WIDTH, ITEMIZE_DIALOG_HEIGHT);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
         refresh();

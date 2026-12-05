@@ -2,8 +2,10 @@
 package entity;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -198,5 +200,18 @@ public final class Transaction {
     @Override
     public int hashCode() {
         return id.hashCode();
+    }
+
+    private List<LineItem> lineItems = new ArrayList<>();
+    public List<LineItem> getLineItems() {
+        if (lineItems == null) {
+            return List.of();
+        }
+        return Collections.unmodifiableList(new ArrayList<>(lineItems));
+
+    }
+
+    public void setLineItems(List<LineItem> items) {
+        this.lineItems = new ArrayList<>(Objects.requireNonNull(items, "Line items cannot be null"));
     }
 }
