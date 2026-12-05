@@ -26,4 +26,8 @@ public class ItemizeController {
 
         interactor.execute(itemizeInputData);
     }
+
+    public void load(String id) {
+        interactor.load(id);
+    }
 }

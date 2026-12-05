@@ -27,19 +27,22 @@ public class ItemizeInteractor implements ItemizeInputBoundary{
 
     @Override
     public void execute(ItemizeInputData itemizeInputData) {
-        final String validationError = validateInput(itemizeInputData); 
-        if (validationError != null) {
-            presenter.prepareFailView(validationError);
+        if (itemizeInputData == null) {
+            presenter.prepareFailView("Transaction input can not be empty");
             return;
         }
 
-        final String id = itemizeInputData.getTransactionId().trim();
-
-        final Transaction transaction = dataAccess.get(id.trim()); //change when transaction class is here
+        final Transaction transaction = findTransaction(itemizeInputData.getTransactionId());
         if (transaction == null) {
-            presenter.prepareFailView("Transaction with ID " + id + " doesn't not exist");
             return;
-        } 
+        }
+
+        final List<String> names = itemizeInputData.getNames();
+        final List<Long> prices = itemizeInputData.getPrices();
+        if (names == null || prices == null || names.size() != prices.size()) {
+            presenter.prepareFailView("Names and prices can not be empty and need to match in length");
+            return;
+        }
 
         final String currency = transaction.getTotal().getCurrency();
         final List<LineItem> lineItems;
@@ -51,10 +54,7 @@ public class ItemizeInteractor implements ItemizeInputBoundary{
             return; 
         }
 
-        final List<LineItem> combinedItems = new ArrayList<>(transaction.getLineItems());
-        combinedItems.addAll(lineItems);
-
-        final Money itemizedTotal = sumLineItems(combinedItems, currency);
+        final Money itemizedTotal = sumLineItems(lineItems, currency);
         final long totalCents = transaction.getTotal().getCents();
         if (itemizedTotal.getCents() > totalCents) {
             final long excessCents = itemizedTotal.getCents() - totalCents;
@@ -62,30 +62,35 @@ public class ItemizeInteractor implements ItemizeInputBoundary{
             return;
         }
 
-        transaction.setLineItems(combinedItems);
+        transaction.setLineItems(lineItems);
         dataAccess.save(transaction);
 
-        presenter.prepareSuccessView(new ItemizeOutputData(transaction.getId(), itemizedTotal, transaction.getTotal().subtract(itemizedTotal)));
+        presenter.prepareSuccessView(buildOutput(transaction, lineItems, itemizedTotal));
     }
 
-    private String validateInput(ItemizeInputData itemizeInputData) {
-        if (itemizeInputData == null) {
-            return "Transaction input can not be empty";
+    @Override
+    public void load(String Id) {
+        final Transaction transaction = findTransaction(Id);
+        if (transaction == null) {
+            return;
         }
+        final List<LineItem> items = transaction.getLineItems();
+        final Money itemizedTotal = sumLineItems(items, transaction.getTotal().getCurrency());
+        presenter.prepareSuccessView(buildOutput(transaction, items, itemizedTotal));
+    }
 
-        final String id = itemizeInputData.getTransactionId();
+    private Transaction findTransaction(String id) {
         if (id == null || id.trim().isEmpty()) {
-            return "Transaction ID cannot be empty";
+            presenter.prepareFailView("Transaction ID cannot be empty");
+            return null;
         }
-
-        final List<String> names = itemizeInputData.getNames();
-        final List<Long> prices = itemizeInputData.getPrices();
-        if (names == null || prices == null || names.size() != prices.size()) {
-            return "Names and prices can not be empty and need to match in length";
+        final Transaction transaction = dataAccess.get(id.trim());
+        if (transaction == null) {
+            presenter.prepareFailView("Transaction with ID " + id + " does not exist");
         }
-        return null;
-
+        return transaction;
     }
+
 
     private List<LineItem> buildNewLineItem(List<String> names, List<Long> prices, String currency) {
         final List<LineItem> items = new ArrayList<>();
@@ -107,6 +112,15 @@ public class ItemizeInteractor implements ItemizeInputBoundary{
             total = total.add(new Money(lineCents, currency));
         }
         return total;
+    }
+
+    private ItemizeOutputData buildOutput(Transaction transaction, List<LineItem> items, Money itemizedTotal) {
+        final List<ItemizeOutputData.Line> lines = new ArrayList<>();
+        for (LineItem item : items) {
+            lines.add(new ItemizeOutputData.Line(item.getName(), item.getPrice()));
+        }
+        return new ItemizeOutputData(transaction.getId(), itemizedTotal,
+                transaction.getTotal().subtract(itemizedTotal), lines);
     }
 
     private String formatDollars(long cents) {
