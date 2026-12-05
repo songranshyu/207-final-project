@@ -7,10 +7,6 @@ import use_case.itemize_transaction.ItemizeDataAccessInterface;
 import use_case.itemize_transaction.ItemizeInteractor;
 import view.ItemizeView;
 import view.MainWindow;
-import entity.LineItem;
-import entity.Money;
-import entity.Transaction;
-import interface_adapter.itemize_transaction.ItemizeState;
 
 /** Wires the Itemize use case. */
 public final class ItemizeFeature {

@@ -9,7 +9,7 @@ import entity.Money;
 import java.util.List;
 import java.util.Locale;
 
-public class ItemizeInteractor implements ItemizeInputBoundary{
+public class ItemizeInteractor implements ItemizeInputBoundary {
     private static final long CENTS_PER_DOLLAR = 100L;
     private final ItemizeDataAccessInterface dataAccess;
     private final ItemizeOutputBoundary presenter;
@@ -48,8 +48,7 @@ public class ItemizeInteractor implements ItemizeInputBoundary{
         final List<LineItem> lineItems;
         try {
             lineItems = buildNewLineItem(itemizeInputData.getNames(), itemizeInputData.getPrices(), currency);
-        }
-        catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException ex) {
             presenter.prepareFailView(ex.getMessage());
             return; 
         }
@@ -69,8 +68,8 @@ public class ItemizeInteractor implements ItemizeInputBoundary{
     }
 
     @Override
-    public void load(String Id) {
-        final Transaction transaction = findTransaction(Id);
+    public void load(String id) {
+        final Transaction transaction = findTransaction(id);
         if (transaction == null) {
             return;
         }

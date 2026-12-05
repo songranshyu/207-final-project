@@ -8,15 +8,19 @@ import java.beans.PropertyChangeSupport;
  */
 public class ItemizeViewModel {
 
-    private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
-
     private static final String STATE = "state";
+
+    private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
 
     private ItemizeState state = new ItemizeState();
 
-    public ItemizeState getState() { return this.state; }
+    public ItemizeState getState() {
+        return this.state;
+    }
 
-    public void setState(ItemizeState state) { this.state = state; }
+    public void setState(ItemizeState state) {
+        this.state = state;
+    }
 
     public void firePropertyChanged() {
         pcs.firePropertyChange(STATE, null, this.state);

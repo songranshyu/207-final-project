@@ -40,12 +40,12 @@ public class JsonTransactionRepositoryTest {
         }
     }
 
-    private JsonTransactionRepository load(){
+    private JsonTransactionRepository load() {
         return new JsonTransactionRepository(jsonPath.toString());
     }
 
     @Test
-    void loadsSample(){
+    void loadsSample() {
         final JsonTransactionRepository repository = load();
         assertEquals(4, repository.findAll().size());
         assertEquals("", repository.getNotice());
@@ -95,7 +95,7 @@ public class JsonTransactionRepositoryTest {
         repository.deleteByPlaidTransactionId("plaid_2b9d77");
         assertNull(repository.get("plaid_2b9d77"));
         assertNull(load().get("plaid_2b9d77"));
-        assertEquals(4, load().findAll().size());
+        assertEquals(3, load().findAll().size());
     }
 
     @Test
@@ -136,8 +136,7 @@ public class JsonTransactionRepositoryTest {
         Files.writeString(jsonPath, "not json");
         final JsonTransactionRepository repository = load();
         repository.save(new Transaction("new-1", LocalDate.now(), "Cafe", new Money(500, "CAD")));
-        assertEquals("File corrupted", repository.getNotice());
-        assertTrue(repository.findAll().size() <= 1);
+        assertEquals("Transaction data file is corrupted or unreadable", repository.getNotice());        assertTrue(repository.findAll().size() <= 1);
         assertEquals("not json", Files.readString(jsonPath).trim());
     }
 

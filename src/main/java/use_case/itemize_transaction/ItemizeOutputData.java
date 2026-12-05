@@ -16,9 +16,10 @@ public class ItemizeOutputData {
 
     /***
      * ItemizeOutputData instance
+     *
      * @param transactionId the ID of the itemize transaction
      * @param itemizedTotal the total amount in line items
-     * @param remaining     the remain amount that are not in line item
+     * @param remaining the remain amount that are not in line item
      * @param items the saved items, in order
      */
 
@@ -29,18 +30,28 @@ public class ItemizeOutputData {
         this.items = List.copyOf(items);
     }
 
-    public String getTransactionId() { return transactionId; }
+    public String getTransactionId() {
+        return transactionId;
+    }
 
-    public Money getItemizedTotal() { return itemizedTotal; }
+    public Money getItemizedTotal() {
+        return itemizedTotal;
+    }
 
-    public Money getRemaining() { return  remaining; }
+    public Money getRemaining() {
+        return  remaining;
+    }
 
-    public List<Line> getItems() { return items; }
+    public List<Line> getItems() {
+        return items;
+    }
 
     /**
      * Each line have one saved item
+     *
      * @param name the item name
      * @param price the item price
      */
-    public record Line(String name, Money price) {}
+    public record Line(String name, Money price) {
+    }
 }

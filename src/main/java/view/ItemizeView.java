@@ -1,11 +1,7 @@
 package view;
 
-import javax.swing.*;
-import java.awt.*;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeEvent;
 import java.math.BigDecimal;
@@ -46,10 +42,8 @@ public class ItemizeView extends JPanel implements PropertyChangeListener {
     private final JButton newButton = new JButton("New Item");
     private final JLabel errorLabel = new JLabel();
     private final JLabel noticeLabel = new JLabel();
-
     private final JLabel itemizedTotalLabel = new JLabel("$0.00");
     private final JLabel remainingLabel = new JLabel("0.00");
-
     private final DefaultTableModel tableModel = new DefaultTableModel(new Object[]{"Item", "Price"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
@@ -97,12 +91,13 @@ public class ItemizeView extends JPanel implements PropertyChangeListener {
             }
         });
     }
+
     public void setController(ItemizeController controller) {
         this.controller = controller;
     }
 
     public void setNotice(final String notice) {
-        noticeLabel.setText(notice == null ? "": notice);
+        noticeLabel.setText(notice == null ? "" : notice);
     }
 
     private void onSaveClicked() {
@@ -118,8 +113,7 @@ public class ItemizeView extends JPanel implements PropertyChangeListener {
         final long priceCents;
         try {
             priceCents = toCents(price);
-        }
-        catch (NumberFormatException | ArithmeticException ex) {
+        } catch (NumberFormatException | ArithmeticException ex) {
             errorLabel.setText("Invalid dollar amount");
             return;
         }
@@ -131,8 +125,7 @@ public class ItemizeView extends JPanel implements PropertyChangeListener {
             if (i == selected) {
                 names.add(itemName);
                 prices.add(priceCents);
-            }
-            else {
+            } else {
                 names.add(items.get(i).name());
                 prices.add(toCents(items.get(i).plainPrice()));
             }
@@ -200,13 +193,13 @@ public class ItemizeView extends JPanel implements PropertyChangeListener {
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        if("state".equals(evt.getPropertyName())) {
+        if ("state".equals(evt.getPropertyName())) {
             final ItemizeState state = (ItemizeState) evt.getNewValue();
             if (state == null) {
                 return;
             }
 
-            if (state.getErrorMessage() != null && !state.getErrorMessage().isEmpty()){
+            if (state.getErrorMessage() != null && !state.getErrorMessage().isEmpty()) {
                 errorLabel.setText((state.getErrorMessage()));
                 return;
             }

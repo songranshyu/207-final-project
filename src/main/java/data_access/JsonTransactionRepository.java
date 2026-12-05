@@ -32,7 +32,7 @@ import use_case.sync_transactions.SyncTransactionsDataAccessInterface;
 import use_case.tag_transaction.TagTransactionDataAccessInterface;
 
 public class JsonTransactionRepository implements ItemizeDataAccessInterface, GenerateReportDataAccessInterface,
-SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
+       SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     private static final String DIR_NAME = "bookkeeping";
     private static final String FILE_NAME = "data.json";
 
@@ -60,11 +60,10 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
         this.bankConnectionFile = new File(jsonFile.getAbsoluteFile().getParentFile(), CONNECTION_FILE_NAME);
         this.gson = new GsonBuilder()
                 .setPrettyPrinting()
-                .registerTypeAdapter(LocalDate.class, (JsonSerializer<LocalDate>) 
-                (src, typeOfSrc, context) -> new JsonPrimitive(src.toString()))
                 .registerTypeAdapter(LocalDate.class,
-                (JsonDeserializer<LocalDate>) (json, typeOfT, context) ->
-                LocalDate.parse(json.getAsString()))
+                        (JsonSerializer<LocalDate>) (src, typeOfSrc, context) -> new JsonPrimitive(src.toString()))
+                .registerTypeAdapter(LocalDate.class,
+                        (JsonDeserializer<LocalDate>) (json, typeOfT, context) -> LocalDate.parse(json.getAsString()))
                 .create();
 
 
@@ -139,7 +138,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
     }
 
     @Override
-    public List<Transaction> findByPeriod(ReportPeriod period){
+    public List<Transaction> findByPeriod(ReportPeriod period) {
         if (period == null) {
             throw new IllegalArgumentException("Report period cannot be null");
         }
@@ -161,7 +160,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
         return period.contains(date);
     }
 
-    private void loadBankConnection(){
+    private void loadBankConnection() {
         if (!bankConnectionFile.exists() || bankConnectionFile.length() == 0) {
             return;
         }
@@ -180,7 +179,7 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
             if (parent != null && !parent.exists() && !parent.mkdirs()) {
                 throw new IOException("Could not create directory");
             }
-            try (BufferedWriter writer = new BufferedWriter((new FileWriter(bankConnectionFile)))){
+            try (BufferedWriter writer = new BufferedWriter((new FileWriter(bankConnectionFile)))) {
                 writer.write(gson.toJson(bankConnection));
                 writer.newLine();
             } catch (IOException ex) {
@@ -220,8 +219,8 @@ SyncTransactionsDataAccessInterface, TagTransactionDataAccessInterface {
 
     @Override
     public void deleteByPlaidTransactionId(String plaidTransactionId) {
-        final boolean removed = transactionsById.values().removeIf(
-        transaction -> transaction != null && Objects.equals(transaction.getPlaidTransactionId(), plaidTransactionId));
+        final boolean removed = transactionsById.values().removeIf(transaction -> transaction != null
+                        && Objects.equals(transaction.getPlaidTransactionId(), plaidTransactionId));
         if (removed) {
             writeToFile();
         }

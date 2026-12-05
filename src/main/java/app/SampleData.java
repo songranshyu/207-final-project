@@ -10,6 +10,8 @@ import entity.Transaction;
 /** Fills an empty repository with the team's demo transactions. */
 public final class SampleData {
     private static final String CURRENCY = "CAD";
+    private static final long GROCERY_CENTS = 12000;
+    private static final long COFFEE_CENTS = 1499;
 
     private SampleData() {
     }
@@ -24,12 +26,12 @@ public final class SampleData {
             return;
         }
         final Transaction grocery = new Transaction("demo-1", LocalDate.now().minusDays(2),
-                "Superstore", new Money(12000, CURRENCY));
+                "Superstore", new Money(GROCERY_CENTS, CURRENCY));
         grocery.addTag(new Tag("Groceries"));
         grocery.setDescription("Weekly groceries");
         repository.save(grocery);
 
         repository.save(new Transaction("demo-2", LocalDate.now().minusDays(1),
-                "Coffee Shop", new Money(1499, CURRENCY)));
+                "Coffee Shop", new Money(COFFEE_CENTS, CURRENCY)));
     }
 }

@@ -30,7 +30,7 @@ public class LineItemTest {
     }
 
     @Test
-    void equalLineItemTest(){
+    void equalLineItemTest() {
         LineItem og = new LineItem(NAME1, QUANTITY1, PRICE1, TAG1);
         final Money price = new Money(1000L, "CAD");
         final Money diffPrice = new Money(500L, "CAD");
