@@ -1,17 +1,17 @@
 package data_access;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -153,5 +153,18 @@ public class JsonTransactionRepositoryTest {
         final Transaction transaction = load().get("demo-1");
         assertEquals(1, transaction.getLineItems().size());
         assertEquals("Milk", transaction.getLineItems().get(0).getName());
+    }
+
+    @Test
+    void transactionLoadedWithoutLineItemsHasAnEmptyList() throws Exception {
+    Path file = tempDir.resolve("transactions-no-line-items.json");
+
+    Files.writeString(file, "[{\"id\": \"old-1\"}]", StandardCharsets.UTF_8);
+
+    JsonTransactionRepository repository = new JsonTransactionRepository(file.toString());
+    List<Transaction> transactions = repository.findAll();
+
+    assertEquals(1, transactions.size());
+    assertTrue(transactions.get(0).getLineItems().isEmpty());
     }
 }

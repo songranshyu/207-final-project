@@ -1,12 +1,15 @@
 package entity;
 
-import com.google.gson.Gson;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDate;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for the Transaction entity.
@@ -352,12 +355,5 @@ class TransactionTest {
                 new Money(500, "CAD"));
 
         assertEquals(first.hashCode(), sameId.hashCode());
-    }
-
-    @Test
-    void transactionLoadedWithoutLineItemsHasAnEmptyList() {
-        Transaction transaction = new Gson().fromJson("{\"id\": \"old-1\"}", Transaction.class);
-
-        assertTrue(transaction.getLineItems().isEmpty());
     }
 }
