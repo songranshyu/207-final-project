@@ -31,8 +31,9 @@ public final class MainWindow extends JFrame {
     private static final int WINDOW_HEIGHT = 500;
     private static final int DIALOG_WIDTH = 570;
     private static final int DIALOG_HEIGHT = 390;
+    private static final int ITEMIZE_DIALOG_WIDTH = 840;
+    private static final int ITEMIZE_DIALOG_HEIGHT = 420;
     private static final int GAP = 8;
-
 
     private final Supplier<List<Transaction>> transactionSource;
     private final Function<Transaction, JPanel> editorFactory;
@@ -48,6 +49,8 @@ public final class MainWindow extends JFrame {
     private final JPanel syncArea = new JPanel(new BorderLayout());
     private final JPanel actionButtons;
     private final List<Component> disabledDuringSync = new ArrayList<>();
+    private final JButton itemize = new JButton("Itemize");
+    private Function<Transaction, JPanel> itemizeEditorFactory;
     private List<Transaction> displayed = List.of();
 
     public MainWindow(Supplier<List<Transaction>> transactionSource,
@@ -72,9 +75,9 @@ public final class MainWindow extends JFrame {
         edit.addActionListener(event -> openEditor());
         JButton refresh = new JButton("Refresh");
         refresh.addActionListener(event -> refresh());
-        JButton itemize = new JButton("Itemize (not connected)");
         JButton report = new JButton("Report");
         itemize.setEnabled(false);
+        itemize.addActionListener(event -> openItemize());
         report.addActionListener(event -> openReport(reportFactory));
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -125,6 +128,16 @@ public final class MainWindow extends JFrame {
         }
     }
 
+    /**
+     * Connects the Itemize screen and enables its button.
+     *
+     * @param factory builds the Itemize panel for the selected transaction
+     */
+    public void setItemizeEditor(Function<Transaction, JPanel> factory) {
+        this.itemizeEditorFactory = factory;
+        itemize.setEnabled(true);
+    }
+
     private void openReport(Supplier<JPanel> reportFactory) {
         JDialog dialog = new JDialog(this, "Spending Report", Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
@@ -157,6 +170,29 @@ public final class MainWindow extends JFrame {
         refresh();
     }
 
+    private void openItemize() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Select a transaction first.");
+            return;
+        }
+
+        Transaction transaction = displayed.get(row);
+        JDialog dialog = new JDialog(this, "Itemize Transaction", Dialog.ModalityType.APPLICATION_MODAL);
+        JPanel content = new JPanel(new BorderLayout());
+        content.add(itemizeEditorFactory.apply(transaction), BorderLayout.CENTER);
+        JButton back = new JButton("Back to List");
+        back.addActionListener(event -> dialog.dispose());
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        actions.add(back);
+        content.add(actions, BorderLayout.SOUTH);
+        dialog.setContentPane(content);
+        dialog.setSize(ITEMIZE_DIALOG_WIDTH, ITEMIZE_DIALOG_HEIGHT);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        refresh();
+    }
+
     public void refresh() {
         displayed = new ArrayList<>(transactionSource.get());
         displayed.sort(Comparator.comparing(Transaction::getDate).reversed());
@@ -173,4 +209,3 @@ public final class MainWindow extends JFrame {
                 : displayed.size() + " transaction(s) shown");
     }
 }
-

@@ -1,15 +1,14 @@
 @startuml itemize-class-diagram
-' Clean Architecture class diagram for one use case (Itemize transaction)
-' To change: edit this file, paste it into https://www.plantuml.com/plantuml, and replace the PNG.
 !theme plain
+skinparam dpi 300
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
-skinparam linetype ortho
-skinparam nodesep 60
-skinparam ranksep 45
+skinparam defaultFontSize 15
+skinparam nodesep 25
+skinparam ranksep 35
+skinparam padding 4
 hide empty members
 hide circle
 
@@ -17,7 +16,8 @@ title Itemize Transaction use case: Clean Architecture class diagram
 
 package "Frameworks & Drivers" {
   class ItemizeView <<view>> {
-    +actionPerformed(evt)
+    +setController(controller)
+    +setTransactionId(id)
     +propertyChange(evt)
   }
   class JsonTransactionRepository <<data access>> {
@@ -30,44 +30,56 @@ package "Interface Adapters" {
   class ItemizeController <<controller>> {
     -interactor: ItemizeInputBoundary
     +execute(id, names, prices)
+    +load(id)
+  }
+  class ItemizePresenter <<presenter>> {
+    +prepareSuccessView(out)
+    +prepareFailView(error)
   }
   class ItemizeViewModel <<view model>> {
     -state: ItemizeState
     +firePropertyChanged()
   }
-  class ItemizePresenter <<presenter>> {
-    -viewModel: ItemizeViewModel
-    +prepareSuccessView(out: ItemizeOutputData)
-    +prepareFailView(error: String)
+  class ItemizeState {
+    -itemizedTotal: String
+    -remaining: String
+    -errorMessage: String
+    -items: List<ItemRow>
+  }
+  class ItemRow <<record>> {
+    name
+    displayPrice
+    plainPrice
   }
 }
 
-package "Use Cases                                                                          " {
-  interface ItemizeInputBoundary <<interface>> {
-    +execute(in: ItemizeInputData)
-  }
-  interface ItemizeOutputBoundary <<interface>> {
-    +prepareSuccessView(out: ItemizeOutputData)
-    +prepareFailView(error: String)
-  }
-  class ItemizeInteractor <<interactor>> {
-    -dataAccess: ItemizeDataAccessInterface
-    -presenter: ItemizeOutputBoundary
-    +execute(in: ItemizeInputData)
-  }
-  interface ItemizeDataAccessInterface <<interface>> {
-    +get(id: String): Transaction
-    +save(t: Transaction)
+package "Use Case" {
+  interface ItemizeInputBoundary {
+    +execute(data: ItemizeInputData)
+    +load(transactionId: String)
   }
   class ItemizeInputData {
     -transactionId: String
     -names: List<String>
     -prices: List<Long>
   }
+  class ItemizeInteractor <<interactor>> {
+    +execute(data: ItemizeInputData)
+    +load(transactionId: String)
+  }
+  interface ItemizeOutputBoundary {
+    +prepareSuccessView(out: ItemizeOutputData)
+    +prepareFailView(error: String)
+  }
   class ItemizeOutputData {
     -transactionId: String
     -itemizedTotal: Money
     -remaining: Money
+    -items: List<Line>
+  }
+  interface ItemizeDataAccessInterface {
+    +get(id: String): Transaction
+    +save(t: Transaction)
   }
 }
 
@@ -75,52 +87,41 @@ package "Entities" {
   class Transaction <<entity>> {
     -id: String
     -total: Money
-    -items: List<LineItem>
-    +addLineItem(item: LineItem)
-    +remainingAmount(): Money
+    -lineItems: List<LineItem>
+    +getLineItems()
+    +setLineItems(items)
   }
   class LineItem <<entity>> {
     -name: String
+    -quantity: int
     -price: Money
   }
   class Money <<entity>> {
     -cents: long
-    +plus(other: Money): Money
+    -currency: String
   }
 }
 
-' Frameworks & Drivers -> Interface Adapters
+' Relationships
 ItemizeView --> ItemizeController : calls
-ItemizeView --> ItemizeViewModel : observes
-ItemizeViewModel <-- ItemizePresenter : updates
-
-' Interface Adapters -> Use Cases
+ItemizeView ..> ItemizeViewModel : listens to
 ItemizeController --> ItemizeInputBoundary : calls
-ItemizePresenter ..|> ItemizeOutputBoundary
+ItemizeController ..> ItemizeInputData : creates
 
-' Inside Use Cases
-ItemizeInputBoundary <|.. ItemizeInteractor
-ItemizeOutputBoundary <-- ItemizeInteractor
-ItemizeInteractor -left-> ItemizeDataAccessInterface
-ItemizeInputData <.. ItemizeInteractor : reads
+ItemizeInteractor ..|> ItemizeInputBoundary
+ItemizeInteractor --> ItemizeOutputBoundary : calls
+ItemizeInteractor --> ItemizeDataAccessInterface : uses
 ItemizeInteractor ..> ItemizeOutputData : creates
+ItemizeInteractor ..> Transaction : changes
 
-' Data access implements the use case's interface
+ItemizePresenter ..|> ItemizeOutputBoundary
+ItemizePresenter --> ItemizeViewModel : updates
+ItemizeViewModel --> ItemizeState
+ItemizeState --> ItemRow
+
 JsonTransactionRepository ..|> ItemizeDataAccessInterface
 
-' Use Cases -> Entities
-ItemizeInteractor ..> Transaction : creates and changes
-
-' Inside Entities
-Transaction *-right- "0..*" LineItem
-Transaction -left-> Money
-LineItem ..> Money
-ItemizeOutputData -[hidden]down- Transaction
-
-legend bottom
-  Solid arrow: holds a reference to / calls
-  Dashed arrow with hollow triangle: implements
-  Dashed arrow: depends on
-  Filled diamond: contains
-endlegend
+Transaction o-- LineItem
+Transaction --> Money
+LineItem --> Money
 @enduml
