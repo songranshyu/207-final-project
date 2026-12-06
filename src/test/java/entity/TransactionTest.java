@@ -1,5 +1,6 @@
 package entity;
 
+import com.google.gson.Gson;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -351,5 +352,12 @@ class TransactionTest {
                 new Money(500, "CAD"));
 
         assertEquals(first.hashCode(), sameId.hashCode());
+    }
+
+    @Test
+    void transactionLoadedWithoutLineItemsHasAnEmptyList() {
+        Transaction transaction = new Gson().fromJson("{\"id\": \"old-1\"}", Transaction.class);
+
+        assertTrue(transaction.getLineItems().isEmpty());
     }
 }

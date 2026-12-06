@@ -216,11 +216,7 @@ public class ItemizeInteractorTest {
     void failsWhenItemsExceedTheTransactionTotal() {
         run("demo-1", List.of("TV"), List.of(3000L));
 
-        assertNull(presenter.success);
-        assertNotNull(presenter.error);
-        assertTrue(presenter.error.contains("exceed"));
-        assertTrue(presenter.error.contains("$5.00"));
-        assertEquals(0, dataAccess.saveCount);
+        assertFailed("Items exceed the total by $5.00");
     }
 
     @Test

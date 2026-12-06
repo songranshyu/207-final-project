@@ -34,6 +34,8 @@ public final class Transaction {
     private String description = "";
 
     private final Set<Tag> tags = new LinkedHashSet<>();
+    private List<LineItem> lineItems = new ArrayList<>();
+
 
     /**
      * Creates a transaction.
@@ -197,20 +199,29 @@ public final class Transaction {
         return id.equals(other.id);
     }
 
+
     @Override
     public int hashCode() {
         return id.hashCode();
     }
 
-    private List<LineItem> lineItems = new ArrayList<>();
+    /**
+     * Returns the items this transaction has been split into.
+     *
+     * @return an unmodifiable list, empty if there are none
+     */
     public List<LineItem> getLineItems() {
         if (lineItems == null) {
             return List.of();
         }
         return Collections.unmodifiableList(new ArrayList<>(lineItems));
-
     }
 
+    /**
+     * Replaces the items this transaction has been split into.
+     *
+     * @param items the complete list of items; must not be null
+     */
     public void setLineItems(List<LineItem> items) {
         this.lineItems = new ArrayList<>(Objects.requireNonNull(items, "Line items cannot be null"));
     }

@@ -7,7 +7,9 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -79,21 +81,19 @@ public class JsonTransactionRepository implements ItemizeDataAccessInterface, Ge
                     content.append(System.lineSeparator());
                 }
 
-                final String rawJason = content.toString().trim();
-                if (!rawJason.isEmpty()) {
+                final String rawJson = content.toString().trim();
+                if (!rawJson.isEmpty()) {
                     final Type mapType = new TypeToken<LinkedHashMap<String, Transaction>>() {
                     }.getType();
-                    final Map<String, Transaction> loaded = gson.fromJson(rawJason, mapType);
+                    final Map<String, Transaction> loaded = gson.fromJson(rawJson, mapType);
                     if (loaded != null) {
                         transactionsById.clear();
                         transactionsById.putAll(loaded);
                     }
-
                 }
-
             } catch (IOException | RuntimeException ex) {
                 transactionsById.clear();
-                corruptedFile = true;
+                setDamagedFileAside();
                 notice = "Transaction data file is corrupted or unreadable";
             }
         }
@@ -118,6 +118,20 @@ public class JsonTransactionRepository implements ItemizeDataAccessInterface, Ge
             }
         } catch (IOException ex) {
             throw new RuntimeException(ex);
+        }
+    }
+
+    /**
+     * Renames a damaged data file to {@code data.json.damaged} so that later saves cannot overwrite it.
+     * If the rename fails, saving is switched off so the damaged file is left alone.
+     */
+    private void setDamagedFileAside() {
+        try {
+            Files.move(jsonFile.toPath(),
+                    jsonFile.toPath().resolveSibling(jsonFile.getName() + ".damaged"),
+                    StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException ex) {
+            corruptedFile = true;
         }
     }
 

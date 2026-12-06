@@ -1,20 +1,21 @@
 package use_case.itemize_transaction;
 
 import java.util.ArrayList;
+import java.util.List;
 
-import entity.Transaction;
 import entity.LineItem;
 import entity.Money;
+import entity.Transaction;
 
-import java.util.List;
-import java.util.Locale;
-
+/**
+ * The interactor for the Itemize Transaction use case.
+ */
 public class ItemizeInteractor implements ItemizeInputBoundary {
-    private static final long CENTS_PER_DOLLAR = 100L;
     private final ItemizeDataAccessInterface dataAccess;
     private final ItemizeOutputBoundary presenter;
 
     /**
+     * Creates the interactor.
      *
      * @param itemizeDataAccessInterface data access interface of itemize transaction
      * @param itemizeOutputBoundary output boundary of itemize transaction
@@ -47,17 +48,16 @@ public class ItemizeInteractor implements ItemizeInputBoundary {
         final String currency = transaction.getTotal().getCurrency();
         final List<LineItem> lineItems;
         try {
-            lineItems = buildNewLineItem(itemizeInputData.getNames(), itemizeInputData.getPrices(), currency);
+            lineItems = buildLineItems(names, prices, currency);
         } catch (IllegalArgumentException ex) {
             presenter.prepareFailView(ex.getMessage());
-            return; 
+            return;
         }
 
         final Money itemizedTotal = sumLineItems(lineItems, currency);
-        final long totalCents = transaction.getTotal().getCents();
-        if (itemizedTotal.getCents() > totalCents) {
-            final long excessCents = itemizedTotal.getCents() - totalCents;
-            presenter.prepareFailView("Items exceed the total by " + formatDollars(excessCents));
+        final long excessCents = itemizedTotal.getCents() - transaction.getTotal().getCents();
+        if (excessCents > 0) {
+            presenter.prepareFailView("Items exceed the total by " + new Money(excessCents, currency));
             return;
         }
 
@@ -79,19 +79,19 @@ public class ItemizeInteractor implements ItemizeInputBoundary {
     }
 
     private Transaction findTransaction(String id) {
-        if (id == null || id.trim().isEmpty()) {
+        final String trimmed = id == null ? "" : id.trim();
+        if (trimmed.isEmpty()) {
             presenter.prepareFailView("Transaction ID cannot be empty");
             return null;
         }
-        final Transaction transaction = dataAccess.get(id.trim());
+        final Transaction transaction = dataAccess.get(trimmed);
         if (transaction == null) {
-            presenter.prepareFailView("Transaction with ID " + id + " does not exist");
+            presenter.prepareFailView("Transaction with ID " + trimmed + " does not exist");
         }
         return transaction;
     }
 
-
-    private List<LineItem> buildNewLineItem(List<String> names, List<Long> prices, String currency) {
+    private List<LineItem> buildLineItems(List<String> names, List<Long> prices, String currency) {
         final List<LineItem> items = new ArrayList<>();
         for (int i = 0; i < names.size(); i++) {
             final String itemName = names.get(i);
@@ -121,12 +121,4 @@ public class ItemizeInteractor implements ItemizeInputBoundary {
         return new ItemizeOutputData(transaction.getId(), itemizedTotal,
                 transaction.getTotal().subtract(itemizedTotal), lines);
     }
-
-    private String formatDollars(long cents) {
-        return String.format(Locale.US, "$%.2f", (double) cents / CENTS_PER_DOLLAR);
-    }
-
 }
-
-
-

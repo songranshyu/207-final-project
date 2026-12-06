@@ -134,10 +134,13 @@ public class JsonTransactionRepositoryTest {
     @Test
     void corruptFile() throws IOException {
         Files.writeString(jsonPath, "not json");
+
         final JsonTransactionRepository repository = load();
         repository.save(new Transaction("new-1", LocalDate.now(), "Cafe", new Money(500, "CAD")));
-        assertEquals("Transaction data file is corrupted or unreadable", repository.getNotice());        assertTrue(repository.findAll().size() <= 1);
-        assertEquals("not json", Files.readString(jsonPath).trim());
+
+        assertEquals("Transaction data file is corrupted or unreadable", repository.getNotice());
+        assertEquals("not json", Files.readString(tempDir.resolve("data.json.damaged")).trim());
+        assertNotNull(load().get("new-1"));
     }
 
     @Test
