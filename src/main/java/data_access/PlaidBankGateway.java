@@ -33,7 +33,8 @@ public class PlaidBankGateway implements BankGateway {
     private static final String SANDBOX_INSTITUTION_ID = "ins_109508";
 
     /**
-     * How many times to ask again while Plaid is still preparing a newly connected bank's data.
+     * How many times to ask again while Plaid is still preparing a newly connected bank's data: first while it
+     * has nothing ready, then while the older transactions are still arriving after the recent ones.
      */
     private static final int MAX_READY_CHECKS = 15;
 
@@ -159,6 +160,8 @@ public class PlaidBankGateway implements BankGateway {
         TransactionsSyncRequestOptions syncOptions = new TransactionsSyncRequestOptions()
                 .personalFinanceCategoryVersion(PersonalFinanceCategoryVersion.V2);
 
+        // Read before the loop, because the cursor changes after every page.
+        final boolean firstSync = cursor == null;
         int notReadyChecks = 0;
         while (true) {
             TransactionsSyncRequest transactionsSyncRequest = new TransactionsSyncRequest()
@@ -195,6 +198,15 @@ public class PlaidBankGateway implements BankGateway {
 
             // Plaid sends at most about 100 transactions per page; keep asking until there are no more pages.
             if (!Boolean.TRUE.equals(latestFetch.getHasMore())) {
+                // A newly connected bank's data comes in two stages: the last 30 days first, the older history a
+                // moment later. So a first sync keeps what it has and asks again (the new cursor brings only what's
+                // new) until the history has arrived. If that takes too long, it returns what it has, and the next
+                // Sync gets the rest.
+                if (firstSync && isHistoryStillArriving(latestFetch) && notReadyChecks < MAX_READY_CHECKS) {
+                    notReadyChecks++;
+                    pause();
+                    continue;
+                }
                 return new BankSyncResult(added, modified, removedIds, cursor);
             }
         }
@@ -210,6 +222,24 @@ public class PlaidBankGateway implements BankGateway {
         final String nextCursor = syncResponse.getNextCursor();
         return syncResponse.getTransactionsUpdateStatus() == TransactionsUpdateStatus.NOT_READY
                 || nextCursor == null || nextCursor.isEmpty();
+    }
+
+    /**
+     * Tells whether more of a newly connected bank's older transactions may still be on their way.
+     *
+     * <p>Plaid's status can't decide this alone: it often already says the history is complete while the older
+     * transactions only come with the next answer. So the history counts as arrived once an answer brings
+     * nothing new, unless the status still says only the recent transactions are ready.
+     *
+     * @param syncResponse the last answer from Plaid's sync call
+     * @return true if a first sync should wait and ask again
+     */
+    private static boolean isHistoryStillArriving(TransactionsSyncResponse syncResponse) {
+        final boolean broughtChanges = !syncResponse.getAdded().isEmpty()
+                || !syncResponse.getModified().isEmpty()
+                || !syncResponse.getRemoved().isEmpty();
+        return broughtChanges
+                || syncResponse.getTransactionsUpdateStatus() == TransactionsUpdateStatus.INITIAL_UPDATE_COMPLETE;
     }
 
     /**
