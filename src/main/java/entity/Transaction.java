@@ -14,7 +14,7 @@ import java.util.Set;
  */
 public final class Transaction {
 
-    private static final int MAX_DESCRIPTION_LENGTH = 200;
+    public static final int MAX_DESCRIPTION_LENGTH = 200;
 
     /**
      * Identifies the source of a transaction.
