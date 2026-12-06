@@ -4,6 +4,7 @@ import entity.Tag;
 import entity.Transaction;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.FlowLayout;
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -29,12 +31,9 @@ public final class MainWindow extends JFrame {
     private static final int WINDOW_HEIGHT = 500;
     private static final int DIALOG_WIDTH = 570;
     private static final int DIALOG_HEIGHT = 390;
+    private static final int ITEMIZE_DIALOG_WIDTH = 840;
+    private static final int ITEMIZE_DIALOG_HEIGHT = 420;
     private static final int GAP = 8;
-    private static final int ITEMIZE_DIALOG_WIDTH = 760;
-    private static final int ITEMIZE_DIALOG_HEIGHT = 200;
-    private final JButton itemize = new JButton("Itemize (not connected)");
-    private Function<Transaction, JPanel> itemizeEditorFactory;
-
 
     private final Supplier<List<Transaction>> transactionSource;
     private final Function<Transaction, JPanel> editorFactory;
@@ -47,6 +46,11 @@ public final class MainWindow extends JFrame {
     };
     private final JTable table = new JTable(tableModel);
     private final JLabel status = new JLabel(" ");
+    private final JPanel syncArea = new JPanel(new BorderLayout());
+    private final JPanel actionButtons;
+    private final List<Component> disabledDuringSync = new ArrayList<>();
+    private final JButton itemize = new JButton("Itemize");
+    private Function<Transaction, JPanel> itemizeEditorFactory;
     private List<Transaction> displayed = List.of();
 
     public MainWindow(Supplier<List<Transaction>> transactionSource,
@@ -60,7 +64,10 @@ public final class MainWindow extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(GAP, GAP));
 
-        add(new JLabel("Transactions (newest first)"), BorderLayout.NORTH);
+        JPanel header = new JPanel(new BorderLayout(GAP, GAP));
+        header.add(new JLabel("Transactions (newest first)"), BorderLayout.WEST);
+        header.add(syncArea, BorderLayout.EAST);
+        add(header, BorderLayout.NORTH);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
@@ -68,27 +75,67 @@ public final class MainWindow extends JFrame {
         edit.addActionListener(event -> openEditor());
         JButton refresh = new JButton("Refresh");
         refresh.addActionListener(event -> refresh());
-        JButton sync = new JButton("Sync (not connected)");
-        itemize.setEnabled(false);        
-        itemize.addActionListener(event -> openItemize());  
-
         JButton report = new JButton("Report");
-        sync.setEnabled(false);
+        itemize.setEnabled(false);
+        itemize.addActionListener(event -> openItemize());
         report.addActionListener(event -> openReport(reportFactory));
-        report.setEnabled(false);
-
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttons.add(edit);
         buttons.add(refresh);
-        buttons.add(sync);
-        buttons.add(itemize);               
+        buttons.add(itemize);
         buttons.add(report);
+        actionButtons = buttons;
         JPanel footer = new JPanel(new BorderLayout());
         footer.add(status, BorderLayout.NORTH);
         footer.add(buttons, BorderLayout.SOUTH);
         add(footer, BorderLayout.SOUTH);
         refresh();
+    }
+
+    /**
+     * Puts the Sync controls (button and status message) at the top right of the window.
+     *
+     * @param syncControls the Sync controls built by AppBuilder
+     */
+    public void setSyncControls(JComponent syncControls) {
+        syncArea.removeAll();
+        syncArea.add(syncControls, BorderLayout.CENTER);
+        syncArea.revalidate();
+        syncArea.repaint();
+    }
+
+    /**
+     * Turns the buttons that read or change transactions (the bottom row) off while Sync is saving, and back on
+     * afterwards. Sync writes to the data from a background thread, so nothing else may read or edit it then.
+     * Buttons that were already off, such as one that isn't connected yet, stay off.
+     *
+     * @param enabled false when a sync starts, true once it has finished
+     */
+    public void setTransactionActionsEnabled(boolean enabled) {
+        if (enabled) {
+            for (Component button : disabledDuringSync) {
+                button.setEnabled(true);
+            }
+            disabledDuringSync.clear();
+            return;
+        }
+        for (Component button : actionButtons.getComponents()) {
+            if (button.isEnabled()) {
+                button.setEnabled(false);
+                disabledDuringSync.add(button);
+            }
+        }
+    }
+
+    /**
+     * Connects the Itemize screen and enables its button.
+     *
+     * @param factory builds the Itemize panel for the selected transaction
+     */
+    public void setItemizeEditor(Function<Transaction, JPanel> factory) {
+        this.itemizeEditorFactory = factory;
+        itemize.setEnabled(true);
     }
 
     private void openReport(Supplier<JPanel> reportFactory) {
@@ -121,17 +168,6 @@ public final class MainWindow extends JFrame {
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
         refresh();
-    }
-
-    /**
-     * Connects the Itemize screen and enables its button.
-     *
-     * @param factory builds the Itemize panel for the selected transaction
-     */
-    public void setItemizeEditor(Function<Transaction, JPanel> factory) {
-        this.itemizeEditorFactory = factory;
-        itemize.setText("Itemize");
-        itemize.setEnabled(true);
     }
 
     private void openItemize() {
@@ -173,4 +209,3 @@ public final class MainWindow extends JFrame {
                 : displayed.size() + " transaction(s) shown");
     }
 }
-
