@@ -159,7 +159,7 @@ public class JsonTransactionRepositoryTest {
     void transactionLoadedWithoutLineItemsHasAnEmptyList() throws Exception {
     Path file = tempDir.resolve("transactions-no-line-items.json");
 
-    Files.writeString(file, "[{\"id\": \"old-1\"}]", StandardCharsets.UTF_8);
+    Files.writeString(file, "{\"old-1\": {\"id\": \"old-1\"}}", StandardCharsets.UTF_8);
 
     JsonTransactionRepository repository = new JsonTransactionRepository(file.toString());
     List<Transaction> transactions = repository.findAll();
