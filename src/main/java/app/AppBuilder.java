@@ -38,6 +38,8 @@ import javax.swing.JButton;
 
 /** Builds and connects the application's layers. */
 public final class AppBuilder {
+    private static final long DEMO_GROCERY_CENTS = 12000L;
+    private static final long DEMO_COFFEE_CENTS = 1499L;
     private AppBuilder() {
     }
 
@@ -45,12 +47,12 @@ public final class AppBuilder {
     public static MainWindow build() {
         DemoRepository repository = new DemoRepository();
         Transaction grocery = new Transaction("demo-1", LocalDate.now().minusDays(2),
-                "Superstore", new Money(12000, "CAD"));
+                "Superstore", new Money(DEMO_GROCERY_CENTS, "CAD"));
         grocery.addTag(new Tag("Groceries"));
         grocery.setDescription("Weekly groceries");
         repository.save(grocery);
         repository.save(new Transaction("demo-2", LocalDate.now().minusDays(1),
-                "Coffee Shop", new Money(1499, "CAD")));
+                "Coffee Shop", new Money(DEMO_COFFEE_CENTS, "CAD")));
         MainWindow window = build(repository);
         connectSync(window, repository);
         return window;

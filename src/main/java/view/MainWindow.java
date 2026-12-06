@@ -156,6 +156,7 @@ public final class MainWindow extends JFrame {
 
         Transaction transaction = displayed.get(row);
         JDialog dialog = new JDialog(this, "Tag and Describe", Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         JPanel content = new JPanel(new BorderLayout());
         content.add(editorFactory.apply(transaction), BorderLayout.CENTER);
         JButton back = new JButton("Back to List");
