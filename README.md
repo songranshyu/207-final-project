@@ -205,17 +205,9 @@ The code is one Maven project, laid out like the course's `ca-login` example. Ea
 
 `entity` and `use_case` are plain Java: no Swing, JSON, file or Plaid imports, and no imports from the outer packages. Reviewers check this on every pull request.
 
-### Who builds what
-
-Each colour is one member. Every arrow points inward, toward the entities.
-
-![Who builds what, layer by layer](docs/diagrams/who-builds-what.png)
-
 ### How every use case is built
 
-Every use case uses the same set of classes. The diagram shows them for Itemize; the other three use cases follow the same pattern with their own names. (Sync has no input data, because pressing Sync needs no input.)
-
-![Itemize Transaction class diagram](docs/diagrams/itemize-class-diagram.png)
+Every use case uses the same set of classes, each named after its use case (for example, `ItemizeController`, `ItemizeInteractor` and `ItemizePresenter`). (Sync has no input data, because pressing Sync needs no input.)
 
 The flow for one user action:
 
@@ -372,8 +364,6 @@ Our plan from the start of the project; course milestones are in bold. Some piec
 | Fri Nov 27 | **Milestone 3:** all four use cases in one app (MVP); at least one test per interactor |
 | Fri Dec 4 | **Milestone 4:** 100% line coverage of entities and use cases; bugs fixed; presentation practised |
 | Dec 7 / Dec 8 | Final presentation |
-
-![Schedule by member](docs/diagrams/schedule.png)
 
 ---
 
