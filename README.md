@@ -139,7 +139,6 @@ Each use case is written from the user's point of view. Each one says what the p
 - **2a.** The items add up to more than the transaction total.
     1. The system explains the problem and by how much.
     2. Nothing is saved, and the user can correct the items.
-- **3a.** The system cannot save the items. The system says the items were not saved and that the user may try again.
 
 ### Use case 4: Generate spending report (lead: Member 4)
 
