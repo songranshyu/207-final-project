@@ -2,8 +2,6 @@
 
 A personal bookkeeping desktop app for CSC207 (Fall 2026, University of Toronto). Java, Swing, Clean Architecture, and the Plaid API.
 
-> _Working title. Replace "Bookkeeping App" with your team's app name, and fill in every `TODO`._
-
 ## Contents
 
 1. [About the app](#about-the-app)
@@ -28,7 +26,7 @@ Our app is a personal bookkeeping tool. It imports the purchases you make with y
 
 For any purchase you can go one level deeper and record what you actually bought. For example, a $120 trip to Superstore can be broken down into items such as $11 for two cartons of milk. You can add a description and several tags (such as "Groceries" or "Weekly run") to any purchase, and generate a daily, weekly, or monthly spending report grouped by tag or store.
 
-**Stretch goals:** record cash purchases by hand, search your history, set a monthly budget per tag, and photograph a receipt to fill in the items automatically.
+**Stretch goals:** record cash purchases by hand, search your history, tag individual items and count them in the report, set a monthly budget per tag, and photograph a receipt to fill in the items automatically.
 
 ---
 
@@ -36,13 +34,13 @@ For any purchase you can go one level deeper and record what you actually bought
 
 | Member | Name | GitHub | Leads use case | Also owns |
 | --- | --- | --- | --- | --- |
-| Member 1 | TODO | TODO | Import bank transactions | Plaid account and Sandbox keys |
-| Member 2 | TODO | TODO | Tag and describe a transaction | `Money` and `Transaction` entities, main window, moving between screens, app wiring |
-| Member 3 | TODO | TODO | Itemize a transaction | Saving and loading the JSON file, sample data |
-| Member 4 | TODO | TODO | Generate spending report | Repo and build setup, Checkstyle, test coverage report |
+| Member 1 | Jerry | [@RandomPerJerry](https://github.com/RandomPerJerry) | Import bank transactions | Plaid account and Sandbox keys, Plaid category to tag map |
+| Member 2 | Patrick | [@patrick-pan0911](https://github.com/patrick-pan0911) | Tag and describe a transaction | `Money` and `Transaction` entities, main window, moving between screens, app wiring |
+| Member 3 | Song | [@songranshyu](https://github.com/songranshyu) | Itemize a transaction | Saving and loading the JSON file, sample data |
+| Member 4 | Andy | [@Andy-hub-lee](https://github.com/Andy-hub-lee) | Generate spending report | Repo and build setup, Checkstyle, test coverage report |
 
-**Meetings:** TODO (e.g. weekly lab, plus a check-in on ___).
-**Communication:** TODO (e.g. Discord or a group chat).
+**Meetings:** weekly, in the lab session.
+**Communication:** a team group chat.
 
 ---
 
@@ -87,9 +85,9 @@ Each use case is written from the user's point of view. Each one says what the p
 
 - **3a.** The bank can't be reached.
     1. The system explains the problem.
-    2. Nothing changes, and the next sync starts from the same point.
+    2. No transactions change, and the next sync starts from the same point.
 - **3b.** There is nothing new. The system says there are no new transactions.
-- **5a.** A changed transaction's items now add up to more than its new total. The system marks the transaction so the user can fix its items.
+- **3c.** The bank is still preparing a newly connected account's transactions. The system waits briefly. If they still aren't ready, it asks the user to try again in a minute.
 
 ### Use case 2: Tag and describe a transaction (lead: Member 2)
 
@@ -113,7 +111,8 @@ Each use case is written from the user's point of view. Each one says what the p
 **Extensions:**
 
 - **2a.** The user adds a tag that matches an existing tag apart from capital letters or extra spaces. The system uses the existing tag.
-- **5a.** A tag is empty, or the description is longer than 200 characters.
+- **2b.** The user leaves a blank tag, for example a trailing comma. The system ignores it.
+- **5a.** The description is longer than 200 characters.
     1. The system explains the problem.
     2. Nothing is saved, and the user can correct it.
 
@@ -129,7 +128,7 @@ Each use case is written from the user's point of view. Each one says what the p
 
 **Main success scenario:**
 
-1. The user enters one or more items, each with a name, a price and, optionally, one tag.
+1. The user enters one or more items, each with a name and a price.
 2. The system checks that the items do not add up to more than the transaction total.
 3. The system saves the items with the transaction.
 4. The system shows the items and the remaining amount not yet itemized.
@@ -140,7 +139,6 @@ Each use case is written from the user's point of view. Each one says what the p
 - **2a.** The items add up to more than the transaction total.
     1. The system explains the problem and by how much.
     2. Nothing is saved, and the user can correct the items.
-- **3a.** The system cannot save the items. The system says the items were not saved and that the user may try again.
 
 ### Use case 4: Generate spending report (lead: Member 4)
 
@@ -156,7 +154,7 @@ Each use case is written from the user's point of view. Each one says what the p
 
 1. The user chooses a day, week, or month to report on.
 2. The system gathers that period's spending. Money coming in, such as refunds and deposits, is left out.
-3. The system totals the spending for each tag. A purchase counts in full under every one of its tags, and an item also counts under its own tag. Within one tag, a dollar never counts twice.
+3. The system totals the spending for each tag. A purchase counts in full under every one of its tags.
 4. The system shows the total per tag, the untagged amount and total spending for the selected period, with a note that tag totals can add up to more than the total.
 
 **Extensions:**
@@ -164,14 +162,15 @@ Each use case is written from the user's point of view. Each one says what the p
 - **2a.** There is no spending during the selected period. The system says so.
 - **4a.** The user asks to see totals by store instead of by tag. The system shows them the same way.
 
-**Example:** a $120.00 Superstore trip tagged _Shopping_ and _Weekly run_, with an $11.00 milk item tagged _Groceries_, gives:
+**Example:** a $120.00 Superstore trip tagged _Shopping_ and _Weekly run_ gives:
 
 | Tag | Total |
 | --- | --- |
 | Shopping | $120.00 |
 | Weekly run | $120.00 |
-| Groceries | $11.00 |
 | **Total spending** | **$120.00** |
+
+The purchase counts in full under both tags but only once in the total, which is why tag totals can add up to more than total spending.
 
 ---
 
@@ -181,11 +180,11 @@ All entities live in the `entity` package and are plain Java.
 
 | Entity | What it holds | Rule it enforces | Owner |
 | --- | --- | --- | --- |
-| `Money` | An amount in cents (`long`) and a currency (CAD) | Never stored as a `double`; only adds amounts in the same currency | Member 2 |
-| `Transaction` | Id, source (bank or manual), Plaid transaction id, date, store, total, description, one or more tags, line items | A manual total must be positive; the date can't be in the future | Member 2 (line-item methods: Member 3) |
+| `Money` | An amount in cents (`long`) and a currency code (e.g. CAD) | Never stored as a `double`; only adds amounts in the same currency | Member 2 |
+| `Transaction` | Id, source (bank or manual), Plaid transaction id, date, store, total, description, any number of tags, line items | A manual total must be positive; the date can't be in the future; the description is at most 200 characters | Member 2 (line-item methods: Member 3) |
 | `Tag` | A normalized name | "Groceries" and "groceries " are the same tag | Member 2 |
-| `LineItem` | Name, quantity, price, at most one tag | All items together can't exceed the transaction total | Member 3 |
-| `Report` | Selected period, totals by tag or store, untagged amount, total spending | The counting rule in use case 4 | Member 4 |
+| `LineItem` | Name, quantity, price, and room for one tag (not set by the app yet) | Needs a name and a price; quantity is at least 1 | Member 3 |
+| `Report` | Totals by tag, the untagged amount and total spending | The counting rule in use case 4 | Member 4 |
 | `BankConnection` | Plaid access token, sync position (cursor) | The sync position only moves forward after a complete sync | Member 1 |
 
 ---
@@ -205,17 +204,9 @@ The code is one Maven project, laid out like the course's `ca-login` example. Ea
 
 `entity` and `use_case` are plain Java: no Swing, JSON, file or Plaid imports, and no imports from the outer packages. Reviewers check this on every pull request.
 
-### Who builds what
-
-Each colour is one member. Every arrow points inward, toward the entities.
-
-![Who builds what, layer by layer](docs/diagrams/who-builds-what.png)
-
 ### How every use case is built
 
-Every use case uses the same set of classes. The diagram shows them for Itemize; the other three use cases follow the same pattern with their own names.
-
-![Itemize Transaction class diagram](docs/diagrams/itemize-class-diagram.png)
+Every use case uses the same set of classes, each named after its use case (for example, `ItemizeController`, `ItemizeInteractor` and `ItemizePresenter`). (Sync has no input data, because pressing Sync needs no input.)
 
 The flow for one user action:
 
@@ -232,7 +223,7 @@ The flow for one user action:
 | --- | --- |
 | Observer | Views listen to their view models (`PropertyChangeSupport`) |
 | Adapter | `PlaidBankGateway` adapts Plaid's API to our `BankGateway` interface |
-| Strategy | `ReportGrouping`: report by tag or by store without changing the interactor |
+| Strategy | `ReportGrouping`: `GroupByTag` and `GroupByStore` are separate classes, and the report interactor uses whichever one the user picks |
 
 ---
 
@@ -250,10 +241,13 @@ What we take from each transaction: id, date, amount, store name, currency, pend
 
 - Plaid amounts are **positive when money leaves the account**. `PlaidBankGateway` converts them in one place.
 - **Pending transactions are skipped.** We only import settled ones.
-- Plaid's category codes (e.g. `FOOD_AND_DRINK`) are mapped to readable starting tags (e.g. "Food and drink"). Any code missing from the map is auto-formatted.
-- Plaid's test data defaults to US dollars, so we will use a custom Sandbox user with transactions in **CAD** (to do).
+- Plaid's category codes (e.g. `FOOD_AND_DRINK`) are mapped to readable starting tags (e.g. "Food and drink"). We fix Plaid's category list at version 2, so the map always gets the codes it expects; any code missing from the map is auto-formatted.
+- **A newly connected bank's history arrives in two stages:** the last 30 days first, then the older transactions a moment later. On the first sync, the app keeps asking until everything has arrived (for up to 30 seconds), so one press of Sync imports the whole history.
+- **Currency:** each amount keeps the currency Plaid gives it, and nothing is converted. Plaid's Sandbox test data is in US dollars; a Canadian bank would return CAD.
 
-**API test output (Milestone 2).** Output of a small local test program (not in the repo) that calls `PlaidBankGateway` to connect Plaid's Sandbox test bank, fetch its transactions and print them. Run on Nov 23:
+**Today:** pressing **Sync** in the app does all of this. The first Sync connects the Sandbox test bank and imports its 49 transactions, and pressing it again says "No new transactions".
+
+**API test output (Milestone 2).** Before the app had a Sync button, we checked the API with a small local test program (not in the repo) that calls `PlaidBankGateway` to connect Plaid's Sandbox test bank, fetch its transactions and print them. Run on Nov 23:
 
 ```
 1. Connecting to Plaid's test bank...
@@ -274,17 +268,24 @@ What we take from each transaction: id, date, amount, store name, currency, pend
 3. Got a cursor to save for the next sync: true
 ```
 
-This uses Plaid's default test user, so amounts are in USD; the custom CAD test user is still to do. Negative amounts are money coming in (a refund, interest).
+This uses Plaid's default test user, so amounts are in USD. Negative amounts are money coming in (a refund, interest). Only 17 transactions came back here because the program didn't yet wait for the older history (see the two stages above).
 
 ---
 
 ## Data persistence
 
-All data is saved to one JSON file, `~/.bookkeeping/data.json` (TODO: confirm the folder name). It holds transactions, tags, line items and the bank connection with its sync cursor.
+Data is saved as JSON in a `bookkeeping` folder in your home directory (`~/bookkeeping/`), by `JsonTransactionRepository` using the Gson library:
 
-- The app loads the file at startup and saves after every change.
-- If the file is missing or damaged, the app starts empty and tells the user. It never crashes.
-- `sample-data.json` (about 20 CAD transactions over two months) can be loaded for development and demos.
+| File | What it holds |
+| --- | --- |
+| `data.json` | Every transaction, with its tags, description and line items |
+| `bank_connection.json` | The bank connection: Plaid access token and sync position (cursor) |
+
+- The app loads both files at startup and saves after every change.
+- **First start:** if there is no data yet, the app adds two sample transactions (Superstore and Coffee Shop) so the list isn't empty.
+- **Damaged file:** if `data.json` can't be read, the app renames it to `data.json.damaged` (so nothing is overwritten), starts empty and tells the user. It never crashes.
+- **Starting over** (e.g. before a demo): close the app, then delete both files. The next Sync connects a fresh test bank and imports its full history. Deleting only `data.json` isn't enough: the saved cursor tells Plaid everything was already imported.
+- The tests use their own sample file, `src/test/resources/data.json`, in a temporary folder; they never touch your real data.
 
 ---
 
@@ -327,29 +328,32 @@ All data is saved to one JSON file, `~/.bookkeeping/data.json` (TODO: confirm th
 │   │   │   ├── interface_adapter/<use case>/  # Interface Adapters: controller, presenter, view model, state
 │   │   │   ├── view/                      # Frameworks & Drivers: Swing views and the main window
 │   │   │   ├── data_access/               # Frameworks & Drivers: JsonTransactionRepository, PlaidBankGateway
-│   │   │   └── app/                       # Frameworks & Drivers: Main and AppBuilder (wires everything)
-│   │   └── resources/sample-data.json
-│   └── test/java/use_case/<use case>/     # one test class per interactor
+│   │   │   └── app/                       # Frameworks & Drivers: Main, AppBuilder and ItemizeFeature (wiring), SampleData
+│   └── test/
+│       ├── java/                          # tests, in the same packages as the code they test
+│       └── resources/data.json            # sample data for the repository tests
 └── docs/diagrams/                         # PlantUML sources (.puml) and images (.png)
 ```
 
-Each use case package in `use_case` holds: input data, output data, input boundary, output boundary, data access interface and interactor.
+Each use case package in `use_case` holds: input data, output data, input boundary, output boundary, data access interface and interactor. Sync has no input data, and also holds the `BankGateway` interface; the report package also holds the `grouping` strategies.
 
 ---
 
 ## How we work
 
 - **Branches:** one per feature, named `<name>/<feature>` (e.g. `alex/itemize-view`).
-- **Pull requests:** every change to `main` goes through a pull request with one approving review. Nobody merges their own pull request or pushes straight to `main`.
+- **Pull requests:** every change to `master` goes through a pull request, and is merged only after a teammate approves it. Nobody pushes straight to `master`.
 - **Ownership:** each member writes the code for their own use case; ask before changing someone else's.
 - **Style:** fix new Checkstyle warnings before asking for a review.
-- **Tests:** at least one test per interactor by Nov 27, and 100% line coverage of entities and use cases by Dec 4. Tests use an in-memory repository and a fake presenter: no files, network or Swing.
+- **Tests:** at least one test per interactor by Nov 27, and a target of 100% line coverage of entities and use cases by Dec 4 (we reached 98.7%). Interactor tests use an in-memory repository and a fake presenter: no files, network or Swing.
 - **Secrets:** Plaid keys only in your own `plaid.properties` (ignored by git) or environment variables, never in code, commits or `plaid.properties.example`.
 - **Diagrams:** to change a diagram, edit its `.puml` file in `docs/diagrams/`, paste it into [plantuml.com/plantuml](https://www.plantuml.com/plantuml), and replace the `.png`.
 
 ---
 
 ## Timeline
+
+Our plan from the start of the project; course milestones are in bold. Some pieces landed later than planned (for example, saving to the JSON file was merged on Dec 6).
 
 | Date | Milestone |
 | --- | --- |
@@ -360,8 +364,6 @@ Each use case package in `use_case` holds: input data, output data, input bounda
 | Fri Dec 4 | **Milestone 4:** 100% line coverage of entities and use cases; bugs fixed; presentation practised |
 | Dec 7 / Dec 8 | Final presentation |
 
-![Schedule by member](docs/diagrams/schedule.png)
-
 ---
 
 ## Decisions log
@@ -370,14 +372,16 @@ Each use case package in `use_case` holds: input data, output data, input bounda
 | --- | --- | --- |
 | Nov 16 | Architecture | Local desktop app (Swing + JSON file + Plaid Sandbox); no server |
 | Nov 16 | Tags | A transaction can have several tags; a line item has at most one |
-| Nov 16 | Spending report | A purchase counts in full under every one of its tags, and an item also under its own tag; within one tag a dollar never counts twice |
+| Nov 16 | Spending report | A purchase counts in full under every one of its tags, and an item also under its own tag; within one tag a dollar never counts twice. (Tagging items isn't built yet, so the report counts purchase tags only; see the stretch goals.) |
 | Nov 16 | Money coming in | Refunds and deposits are stored but left out of the report |
 | Nov 16 | Bank data | Only settled transactions are imported; Plaid's category becomes a readable starting tag |
 | Nov 16 | Changes from Plaid | Changed: update amount, date and store, keep the user's tags, description and items. Removed: delete |
-| Nov 16 | Currency | CAD; each amount stores its currency, nothing is converted |
+| Nov 16 | Currency | CAD; each amount stores its currency, nothing is converted. (Plaid's Sandbox test data is in USD.) |
 | Nov 16 | Limits | Descriptions up to 200 characters |
 | Nov 16 | Build | Maven, Java 17+ |
 | Nov 19 | Project layout | One Maven module laid out like the course's `ca-login` example (`entity`, `use_case`, `interface_adapter`, `view`, `data_access`, `app`), replacing the `core` and `app` modules |
 | Nov 19 | Plaid keys | Read from environment variables `PLAID_CLIENT_ID` / `PLAID_SECRET`, or else from a local `plaid.properties` in the project folder (ignored by git; template: `plaid.properties.example`) |
 | Nov 29 | Bank connections | The MVP connects **one** bank (one Plaid connection with one access token and one sync position). Several banks is a possible extension |
-| TODO | JSON library | Gson or Jackson |
+| Nov 29 | JSON library | Gson |
+| Nov 29 | Data file | JSON files in `~/bookkeeping/`: `data.json` for transactions and `bank_connection.json` for the bank connection |
+| Dec 6 | First sync | Waits until the bank's whole history has arrived (up to 30 seconds), so one Sync imports everything |
